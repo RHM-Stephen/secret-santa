@@ -64,8 +64,10 @@
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    height: min(88vh, 133.3333vw);
-    height: min(88dvh, 133.3333vw);
+    --card-h: min(88vh, 133.3333vw);
+    --card-h: min(88dvh, 133.3333vw);
+    height: var(--card-h);
+    width: calc(var(--card-h) * 0.75);
     aspect-ratio: 1080 / 1440;
     container-type: inline-size;
   }
