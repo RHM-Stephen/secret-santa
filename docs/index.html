@@ -31,9 +31,7 @@
     font-family: "Open Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     min-height: 100vh;
     min-height: 100dvh;
-    padding-block: 16px;
-    padding-left: max(16px, env(safe-area-inset-left, 0px));
-    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding: 0;
   }
 
   main {
@@ -46,16 +44,10 @@
     gap: 16px;
   }
 
-  .greet {
-    margin: 0;
-    text-align: center;
-    font-size: 1rem;
-  }
-
   .card {
     position: relative;
     width: 100%;
-    max-width: 540px;
+    max-width: none;
     aspect-ratio: 1080 / 1440;
     container-type: inline-size;
   }
@@ -63,7 +55,7 @@
     display: block;
     width: 100%;
     height: 100%;
-    object-fit: contain;
+    object-fit: cover;
     user-select: none;
     -webkit-user-drag: none;
   }
@@ -141,8 +133,6 @@
 </head>
 <body>
 <main>
-  <p id="hello" class="greet">Santa has a secret for you.</p>
-
   <div class="card">
     <img src="assets/card.png" alt="Gift card: you'll be giving your gift to ... shh, let's keep it a secret for now!">
     <div class="slot" id="slot">
@@ -193,7 +183,6 @@
     try {
       if (!keyStr || !PAYLOADS || !PAYLOADS[idx]) throw new Error('missing');
       data = await decrypt(keyStr, PAYLOADS[idx]);
-      document.getElementById('hello').textContent = `Hi ${data.from}! Santa has a secret for you.`;
     } catch (e) {
       document.getElementById('err').hidden = false;
       btn.disabled = true;
