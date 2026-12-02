@@ -130,15 +130,6 @@
   .slot.is-revealed .reveal-btn { opacity: 0; pointer-events: none; }
 
 
-  .error {
-    position: fixed;
-    left: 16px;
-    right: 16px;
-    bottom: max(12px, env(safe-area-inset-bottom, 0px));
-    margin: 0;
-    text-align: center;
-    color: #9a3b2a;
-  }
   [hidden] { display: none !important; }
 
   @media (prefers-reduced-motion: reduce) {
@@ -157,8 +148,6 @@
       <span id="to" class="name" aria-live="polite"></span>
     </div>
   </div>
-
-  <p id="err" class="error" hidden>This link doesn't look right. Ask Stephen for a fresh one.</p>
 </main>
 
 <script>
@@ -195,7 +184,6 @@
       if (!keyStr || !PAYLOADS || !PAYLOADS[idx]) throw new Error('missing');
       data = await decrypt(keyStr, PAYLOADS[idx]);
     } catch (e) {
-      document.getElementById('err').hidden = false;
       btn.disabled = true;
       btn.style.opacity = '0.3';
     }
