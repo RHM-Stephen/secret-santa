@@ -7,45 +7,64 @@
 <title>Secret Santa</title>
 <style>
   :root {
-    --night-top: #0b1d3a;
-    --night-bottom: #1d3b6b;
+    --sky-top: #0e6e8c;
+    --sky-mid: #3fb8c4;
+    --sky-horizon: #ffc27a;
+    --sea: #1a8fa6;
+    --sand: #f2d28b;
+    --sand-dark: #d9a441;
     --gold: #ffd76a;
     --red: #e4572e;
-    --green: #2e8b57;
-    --snow: #ffffff;
+    --palm: #2e7d4f;
     --text: #fff8ec;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; }
   body {
-    background: linear-gradient(180deg, var(--night-top), var(--night-bottom));
+    background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 55%, var(--sky-horizon) 82%);
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     overflow: hidden;
     min-height: 100vh;
     min-height: 100dvh;
   }
-  #snow { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
-  .flake {
-    position: absolute; top: -10px; background: var(--snow); border-radius: 50%;
-    opacity: .85; animation: fall linear infinite;
+  /* Sun */
+  .sun {
+    position: fixed; top: 7%; right: 12%; width: 64px; height: 64px; border-radius: 50%;
+    background: #fff3b0; box-shadow: 0 0 60px 20px rgba(255, 230, 150, .45);
   }
-  @keyframes fall {
-    to { transform: translate3d(var(--drift), 110vh, 0); }
+  /* Sea and sand at the bottom */
+  .sea {
+    position: fixed; left: 0; right: 0; bottom: 0; height: 22vh; min-height: 120px;
+    background: linear-gradient(180deg, var(--sea), #0f6f86);
+    overflow: hidden;
   }
-  .moon {
-    position: fixed; top: 6%; right: 10%; width: 56px; height: 56px; border-radius: 50%;
-    background: #fff6d5; box-shadow: 0 0 40px 10px rgba(255, 246, 213, .25);
+  .sea::before {
+    content: ""; position: absolute; left: -10%; right: -10%; top: 0; height: 16px;
+    background: radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.55) 40%, transparent 70%);
+    background-size: 120px 16px; background-repeat: repeat-x;
+    animation: wave 3s linear infinite;
   }
+  @keyframes wave { to { background-position: 120px 0; } }
+  .sand {
+    position: fixed; left: 0; right: 0; bottom: 0; height: 9vh; min-height: 56px;
+    background: linear-gradient(180deg, var(--sand), #e6b766);
+    border-radius: 60% 60% 0 0 / 40px 40px 0 0;
+  }
+  /* Palm tree */
+  .palm {
+    position: fixed; left: 4%; bottom: 6vh; width: 110px; height: auto; opacity: .95;
+  }
+
   main {
     position: relative; z-index: 1; min-height: 100vh; min-height: 100dvh;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    padding: 16px; text-align: center;
+    padding: 16px; padding-bottom: 14vh; text-align: center;
   }
-  h1 { font-size: clamp(1.6rem, 6vw, 2.4rem); margin: 0 0 8px; color: var(--gold); }
+  h1 { font-size: clamp(1.6rem, 6vw, 2.4rem); margin: 0 0 8px; color: var(--gold); text-shadow: 0 2px 10px rgba(0, 60, 80, .4); }
   p { margin: 8px 0; line-height: 1.5; }
   .card {
-    background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 215, 106, .35);
+    background: rgba(8, 50, 70, .45); border: 1px solid rgba(255, 215, 106, .45);
     border-radius: 18px; padding: 24px 20px; max-width: 420px; width: 100%;
     backdrop-filter: blur(4px);
   }
@@ -69,7 +88,7 @@
   @keyframes bob { to { transform: translateY(-4px); } }
   .ground {
     position: absolute; left: 0; right: 0; bottom: 0; height: 22px;
-    background: #fff; border-radius: 50% 50% 0 0 / 100% 100% 0 0; opacity: .9;
+    background: var(--sand); border-radius: 50% 50% 0 0 / 100% 100% 0 0; opacity: .95;
   }
 
   #reveal { display: none; }
@@ -80,13 +99,21 @@
     animation: pop .6s ease-out;
   }
   @keyframes pop { 0% { transform: scale(.4); opacity: 0; } 70% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
-  .small { font-size: .9rem; opacity: .8; }
-  .error { color: #ffb4a2; }
+  .small { font-size: .9rem; opacity: .85; }
+  .error { color: #ffd3c4; }
 </style>
 </head>
 <body>
-<div id="snow" aria-hidden="true"></div>
-<div class="moon" aria-hidden="true"></div>
+<div class="sun" aria-hidden="true"></div>
+<svg class="palm" viewBox="0 0 120 200" aria-hidden="true">
+  <path d="M58 200 Q52 120 64 60" stroke="#8a5a2b" stroke-width="10" fill="none" stroke-linecap="round"/>
+  <path d="M64 60 Q30 30 8 52 Q34 44 64 60 Q40 20 36 4 Q60 30 64 60 Q80 18 104 14 Q84 40 64 60 Q100 46 116 72 Q84 66 64 60" fill="#2e7d4f"/>
+  <path d="M64 60 Q50 80 30 84 Q50 72 64 60 Q74 84 96 92 Q76 78 64 60" fill="#3a9160"/>
+  <circle cx="60" cy="66" r="4" fill="#6b4421"/>
+  <circle cx="70" cy="68" r="4" fill="#6b4421"/>
+</svg>
+<div class="sea" aria-hidden="true"></div>
+<div class="sand" aria-hidden="true"></div>
 
 <main>
   <div id="intro" class="card">
@@ -117,19 +144,24 @@
           </g>
           <!-- Reins -->
           <path d="M180 92 L225 100" stroke="#5c3b1e" stroke-width="2"/>
-          <!-- Sleigh -->
-          <path d="M230 80 L330 80 Q345 80 340 100 L232 100 Z" fill="#e4572e"/>
-          <path d="M226 104 Q280 122 344 104" stroke="#ffd76a" stroke-width="5" fill="none" stroke-linecap="round"/>
-          <path d="M240 84 L320 84" stroke="#ffd76a" stroke-width="4"/>
-          <!-- Elf -->
+          <!-- Sand sleigh -->
+          <path d="M230 80 L330 80 Q345 80 340 100 L232 100 Z" fill="#e6b766"/>
+          <path d="M226 104 Q280 122 344 104" stroke="#8a5a2b" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <path d="M240 84 L320 84" stroke="#f2d28b" stroke-width="4"/>
+          <!-- Sand texture specks -->
+          <circle cx="248" cy="94" r="1.6" fill="#c9923a"/>
+          <circle cx="268" cy="92" r="1.6" fill="#c9923a"/>
+          <circle cx="292" cy="96" r="1.6" fill="#c9923a"/>
+          <circle cx="314" cy="93" r="1.6" fill="#c9923a"/>
+          <circle cx="280" cy="88" r="1.2" fill="#c9923a"/>
+          <!-- Elf with sun hat -->
           <circle cx="282" cy="62" r="11" fill="#f5c9a0"/>
-          <path d="M270 58 L282 18 L296 58 Z" fill="#2e8b57"/>
-          <circle cx="282" cy="16" r="5" fill="#fff"/>
-          <path d="M270 58 Q282 64 296 58" stroke="#fff" stroke-width="3" fill="none"/>
-          <rect x="274" y="72" width="16" height="12" rx="3" fill="#2e8b57"/>
-          <!-- Present -->
-          <rect x="300" y="60" width="18" height="18" fill="#ffd76a"/>
-          <path d="M309 60 V78 M300 69 H318" stroke="#e4572e" stroke-width="3"/>
+          <path d="M262 54 Q282 48 302 54 Q282 60 262 54 Z" fill="#f4a261"/>
+          <path d="M272 52 Q282 30 292 52 Z" fill="#2a9d8f"/>
+          <rect x="274" y="72" width="16" height="12" rx="3" fill="#2a9d8f"/>
+          <!-- Beach ball present -->
+          <circle cx="309" cy="68" r="9" fill="#e76f51"/>
+          <path d="M300 68 H318 M309 59 V77" stroke="#fff3b0" stroke-width="3"/>
         </svg>
       </div>
       <div class="ground"></div>
@@ -148,23 +180,7 @@
 
 <script>
   // Encrypted payload, filled in by generate.py. The key lives in the URL #fragment.
-  const PAYLOAD = {"iv": "8xQK_2-tD29BPvLe", "ct": "wOT-_YmVEDNgxmiJ4ix_X_UAwDnePL_1E78d2RMsCDR3A2oeOnxMHpBp2no9bx3w31SjjGvV"};
-
-  // Snow
-  (function snow() {
-    const host = document.getElementById('snow');
-    for (let i = 0; i < 60; i++) {
-      const f = document.createElement('div');
-      f.className = 'flake';
-      const size = 3 + Math.random() * 5;
-      f.style.width = f.style.height = size + 'px';
-      f.style.left = Math.random() * 100 + 'vw';
-      f.style.setProperty('--drift', (Math.random() * 60 - 30) + 'px');
-      f.style.animationDuration = (8 + Math.random() * 12) + 's';
-      f.style.animationDelay = (-Math.random() * 20) + 's';
-      host.appendChild(f);
-    }
-  })();
+  const PAYLOAD = {"iv": "VyzmTVi1F6-0B15h", "ct": "GdtiMSgWz1X4_BFMvJXWXuCFtZIy1MZ2JuhFPnnUXCS4G-D7n8Gyz7JevIyWdnxZdBdKB930"};
 
   const b64uToBytes = s => Uint8Array.from(
     atob(s.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(s.length / 4) * 4, '=')),
