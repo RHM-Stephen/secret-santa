@@ -7,60 +7,29 @@
 <title>Secret Santa</title>
 <style>
   :root {
-    --sky-top: #0e6e8c;
-    --sky-mid: #3fb8c4;
-    --sky-horizon: #ffc27a;
-    --sea: #1a8fa6;
-    --sand: #f2d28b;
-    --sand-dark: #d9a441;
     --gold: #ffd76a;
-    --red: #e4572e;
-    --palm: #2e7d4f;
     --text: #fff8ec;
+    --ink: #123f5a;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; }
   body {
-    background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 55%, var(--sky-horizon) 82%);
+    background: linear-gradient(180deg, #bfe9f5, #58c4d4 60%, #1b7fa8);
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     overflow: hidden;
     min-height: 100vh;
     min-height: 100dvh;
   }
-  /* Sun */
-  .sun {
-    position: fixed; top: 7%; right: 12%; width: 64px; height: 64px; border-radius: 50%;
-    background: #fff3b0; box-shadow: 0 0 60px 20px rgba(255, 230, 150, .45);
+
+  /* Beach scene (full-screen illustration) */
+  .scene {
+    position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none;
   }
-  /* Sea and sand at the bottom */
-  .sea {
-    position: fixed; left: 0; right: 0; bottom: 0; height: 22vh; min-height: 120px;
-    background: linear-gradient(180deg, var(--sea), #0f6f86);
-    overflow: hidden;
-  }
-  .sea::before {
-    content: ""; position: absolute; left: -10%; right: -10%; top: 0; height: 16px;
-    background: radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.55) 40%, transparent 70%);
-    background-size: 120px 16px; background-repeat: repeat-x;
-    animation: wave 3s linear infinite;
-  }
-  @keyframes wave { to { background-position: 120px 0; } }
-  .sand {
-    position: fixed; left: 0; right: 0; bottom: 0; height: 9vh; min-height: 56px;
-    background: linear-gradient(180deg, var(--sand), #e6b766);
-    border-radius: 60% 60% 0 0 / 40px 40px 0 0;
-  }
-  /* Palm tree */
-  .palm {
-    position: fixed; left: 4%; bottom: 6vh; width: 110px; height: auto; opacity: 1; z-index: 2;
-  }
-  /* Aussie Santa on the beach */
-  .aussie-santa {
-    position: fixed; right: 3%; bottom: 6vh; width: 130px; height: auto; z-index: 2;
-    transform-origin: bottom center; animation: sway 4s ease-in-out infinite alternate;
-  }
-  @keyframes sway { to { transform: rotate(-2deg); } }
+  .wv { animation: drift 5s ease-in-out infinite alternate; }
+  @keyframes drift { from { transform: translateX(-14px); } to { transform: translateX(14px); } }
+  .foam { stroke-dasharray: 30 18; animation: foam 2.5s linear infinite; }
+  @keyframes foam { to { stroke-dashoffset: -96; } }
 
   main {
     position: relative; z-index: 3; min-height: 100vh; min-height: 100dvh;
@@ -94,7 +63,7 @@
   @keyframes bob { to { transform: translateY(-4px); } }
   .ground {
     position: absolute; left: 0; right: 0; bottom: 0; height: 22px;
-    background: var(--sand); border-radius: 50% 50% 0 0 / 100% 100% 0 0; opacity: .95;
+    background: #f2d28b; border-radius: 50% 50% 0 0 / 100% 100% 0 0; opacity: .95;
   }
 
   #reveal { display: none; }
@@ -110,54 +79,115 @@
 </style>
 </head>
 <body>
-<div class="sun" aria-hidden="true"></div>
-<svg class="palm" viewBox="0 0 120 200" aria-hidden="true">
-  <path d="M58 200 Q52 120 64 60" stroke="#8a5a2b" stroke-width="10" fill="none" stroke-linecap="round"/>
-  <path d="M64 60 Q30 30 8 52 Q34 44 64 60 Q40 20 36 4 Q60 30 64 60 Q80 18 104 14 Q84 40 64 60 Q100 46 116 72 Q84 66 64 60" fill="#2e7d4f"/>
-  <path d="M64 60 Q50 80 30 84 Q50 72 64 60 Q74 84 96 92 Q76 78 64 60" fill="#3a9160"/>
-  <circle cx="60" cy="66" r="4" fill="#6b4421"/>
-  <circle cx="70" cy="68" r="4" fill="#6b4421"/>
+
+<svg id="scene-bg" class="scene" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#bfe9f5"/>
+      <stop offset="1" stop-color="#e9f7f9"/>
+    </linearGradient>
+    <linearGradient id="seaG" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7fd6df"/>
+      <stop offset=".6" stop-color="#2aa6c0"/>
+      <stop offset="1" stop-color="#1b7fa8"/>
+    </linearGradient>
+    <linearGradient id="sandG" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fbe6b4"/>
+      <stop offset="1" stop-color="#e3a95e"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Sky -->
+  <rect x="0" y="0" width="800" height="600" fill="url(#skyG)"/>
+
+  <!-- Sea (top right) -->
+  <path d="M402 0 H800 V600 H540 C500 540 440 500 402 430 C362 360 372 300 420 240 C450 200 432 120 402 0 Z" fill="url(#seaG)"/>
+  <!-- Animated water shimmer -->
+  <g stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".55">
+    <path class="wv" d="M470 90 q15 -8 30 0 t30 0" />
+    <path class="wv" style="animation-delay:-1.2s" d="M640 200 q15 -8 30 0 t30 0" />
+    <path class="wv" style="animation-delay:-2.4s" d="M520 330 q15 -8 30 0 t30 0" />
+    <path class="wv" style="animation-delay:-3.1s" d="M700 430 q15 -8 30 0 t30 0" />
+    <path class="wv" style="animation-delay:-.6s" d="M590 520 q15 -8 30 0 t30 0" />
+    <path class="wv" style="animation-delay:-4s" d="M680 290 q15 -8 30 0 t30 0" />
+  </g>
+
+  <!-- Sand (left and bottom) -->
+  <path d="M0 0 H402 C432 120 450 200 420 240 C372 300 362 360 402 430 C440 500 500 540 540 600 H0 Z" fill="url(#sandG)"/>
+  <!-- Surf foam along the shoreline -->
+  <path class="foam" d="M402 0 C432 120 450 200 420 240 C372 300 362 360 402 430 C440 500 500 540 540 600" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" opacity=".9"/>
+
+  <!-- Text in the sky -->
+  <g font-family="'Trebuchet MS', 'Segoe UI', sans-serif" fill="#ffffff" text-anchor="middle" font-size="34" font-weight="700">
+    <text x="640" y="60">Let it snow</text>
+    <text x="640" y="100">Let it snow</text>
+    <text x="640" y="140">Let it snow...</text>
+    <text x="640" y="200" font-size="30" fill="#fff3b0">someplace else!</text>
+  </g>
+
+  <!-- Palm trees top left -->
+  <g transform="translate(20 20)">
+    <path d="M58 200 Q52 120 64 60" stroke="#8a5a2b" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <path d="M64 60 Q30 30 8 52 Q34 44 64 60 Q40 20 36 4 Q60 30 64 60 Q80 18 104 14 Q84 40 64 60 Q100 46 116 72 Q84 66 64 60" fill="#2e7d4f"/>
+    <path d="M64 60 Q50 80 30 84 Q50 72 64 60 Q74 84 96 92 Q76 78 64 60" fill="#3a9160"/>
+    <circle cx="60" cy="66" r="4" fill="#6b4421"/>
+    <circle cx="70" cy="68" r="4" fill="#6b4421"/>
+  </g>
+  <g transform="translate(120 70) scale(.8)">
+    <path d="M58 200 Q52 120 64 60" stroke="#8a5a2b" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <path d="M64 60 Q30 30 8 52 Q34 44 64 60 Q40 20 36 4 Q60 30 64 60 Q80 18 104 14 Q84 40 64 60 Q100 46 116 72 Q84 66 64 60" fill="#2e7d4f"/>
+    <path d="M64 60 Q50 80 30 84 Q50 72 64 60 Q74 84 96 92 Q76 78 64 60" fill="#3a9160"/>
+  </g>
+
+  <!-- Starfish and shells -->
+  <path d="M110 536 L115.9 551.9 L132.8 552.6 L119.5 563.1 L124.1 579.4 L110 570 L95.9 579.4 L100.5 563.1 L87.2 552.6 L104.1 551.9 Z" fill="#f08a5d"/>
+  <ellipse cx="250" cy="578" rx="9" ry="6" fill="#f9d5c5"/>
+  <ellipse cx="300" cy="590" rx="7" ry="5" fill="#ffe8d6"/>
+  <ellipse cx="206" cy="589" rx="6" ry="4" fill="#f4c2b0"/>
+
+  <!-- Aussie Santa with surfboard and beach ball -->
+  <g transform="translate(140 300) scale(1.35)">
+    <!-- Surfboard -->
+    <path d="M10 210 Q4 120 22 40 Q30 30 36 40 Q34 120 40 210 Z" fill="#fff3b0" stroke="#e76f51" stroke-width="3"/>
+    <path d="M22 50 L22 200" stroke="#e76f51" stroke-width="3"/>
+    <!-- Legs -->
+    <rect x="62" y="150" width="14" height="50" rx="5" fill="#f5c9a0"/>
+    <rect x="84" y="150" width="14" height="50" rx="5" fill="#f5c9a0"/>
+    <!-- Boardshorts -->
+    <path d="M56 120 H106 L110 158 H54 Z" fill="#2a9d8f"/>
+    <path d="M80 140 L82 158 M70 140 L68 158" stroke="#1d6f66" stroke-width="2"/>
+    <!-- Thongs -->
+    <path d="M56 200 Q66 206 74 200 M90 200 Q98 206 108 200" stroke="#e76f51" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <ellipse cx="66" cy="202" rx="10" ry="4" fill="#e76f51"/>
+    <ellipse cx="96" cy="202" rx="10" ry="4" fill="#e76f51"/>
+    <!-- Torso (red singlet) -->
+    <path d="M60 60 Q82 52 104 60 L108 124 H56 Z" fill="#d62828"/>
+    <!-- Arms -->
+    <path d="M62 66 Q48 96 52 120" stroke="#d62828" stroke-width="14" fill="none" stroke-linecap="round"/>
+    <path d="M102 66 Q116 96 112 120" stroke="#d62828" stroke-width="14" fill="none" stroke-linecap="round"/>
+    <circle cx="52" cy="122" r="6" fill="#f5c9a0"/>
+    <circle cx="112" cy="122" r="6" fill="#f5c9a0"/>
+    <!-- Beach ball held at the front-left -->
+    <circle cx="34" cy="136" r="24" fill="#ffffff"/>
+    <path d="M34 112 A24 24 0 0 1 56 128 L34 136 Z" fill="#e63946"/>
+    <path d="M10 136 A24 24 0 0 1 34 112 L34 136 Z" fill="#ffd166"/>
+    <path d="M34 160 A24 24 0 0 1 10 136 L34 136 Z" fill="#118ab2"/>
+    <!-- Beard -->
+    <path d="M70 64 Q82 98 94 64 Q82 74 70 64 Z" fill="#fff"/>
+    <!-- Head -->
+    <circle cx="82" cy="50" r="14" fill="#f5c9a0"/>
+    <!-- Sunnies -->
+    <rect x="71" y="45" width="10" height="7" rx="2" fill="#1d1d1d"/>
+    <rect x="83" y="45" width="10" height="7" rx="2" fill="#1d1d1d"/>
+    <path d="M81 48 H83" stroke="#1d1d1d" stroke-width="2"/>
+    <!-- Smile -->
+    <path d="M76 58 Q82 62 88 58" stroke="#8a2b2b" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <!-- Santa hat -->
+    <path d="M68 42 Q76 10 98 18 Q92 30 96 42 Z" fill="#d62828"/>
+    <rect x="66" y="38" width="32" height="8" rx="4" fill="#fff"/>
+    <circle cx="98" cy="18" r="5" fill="#fff"/>
+  </g>
 </svg>
-<svg class="aussie-santa" viewBox="0 0 130 220" aria-hidden="true">
-  <!-- Surfboard leaning on the left -->
-  <path d="M10 210 Q4 120 22 40 Q30 30 36 40 Q34 120 40 210 Z" fill="#fff3b0" stroke="#e76f51" stroke-width="3"/>
-  <path d="M22 50 L22 200" stroke="#e76f51" stroke-width="3"/>
-  <!-- Legs -->
-  <rect x="62" y="150" width="14" height="50" rx="5" fill="#f5c9a0"/>
-  <rect x="84" y="150" width="14" height="50" rx="5" fill="#f5c9a0"/>
-  <!-- Boardshorts -->
-  <path d="M56 120 H106 L110 158 H54 Z" fill="#2a9d8f"/>
-  <path d="M80 140 L82 158 M70 140 L68 158" stroke="#1d6f66" stroke-width="2"/>
-  <!-- Thongs -->
-  <path d="M56 200 Q66 206 74 200 M90 200 Q98 206 108 200" stroke="#e76f51" stroke-width="4" fill="none" stroke-linecap="round"/>
-  <ellipse cx="66" cy="202" rx="10" ry="4" fill="#e76f51"/>
-  <ellipse cx="96" cy="202" rx="10" ry="4" fill="#e76f51"/>
-  <!-- Torso (red singlet) -->
-  <path d="M60 60 Q82 52 104 60 L108 124 H56 Z" fill="#d62828"/>
-  <!-- Arms -->
-  <path d="M62 66 Q48 96 52 120" stroke="#d62828" stroke-width="14" fill="none" stroke-linecap="round"/>
-  <path d="M102 66 Q116 96 112 120" stroke="#d62828" stroke-width="14" fill="none" stroke-linecap="round"/>
-  <circle cx="52" cy="122" r="6" fill="#f5c9a0"/>
-  <circle cx="112" cy="122" r="6" fill="#f5c9a0"/>
-  <!-- Beard -->
-  <path d="M70 64 Q82 98 94 64 Q82 74 70 64 Z" fill="#fff"/>
-  <!-- Head -->
-  <circle cx="82" cy="50" r="14" fill="#f5c9a0"/>
-  <!-- Sunnies -->
-  <rect x="71" y="45" width="10" height="7" rx="2" fill="#1d1d1d"/>
-  <rect x="83" y="45" width="10" height="7" rx="2" fill="#1d1d1d"/>
-  <path d="M81 48 H83" stroke="#1d1d1d" stroke-width="2"/>
-  <!-- Smile -->
-  <path d="M76 58 Q82 62 88 58" stroke="#8a2b2b" stroke-width="2" fill="none" stroke-linecap="round"/>
-  <!-- Santa hat -->
-  <path d="M68 42 Q76 10 98 18 Q92 30 96 42 Z" fill="#d62828"/>
-  <rect x="66" y="38" width="32" height="8" rx="4" fill="#fff"/>
-  <circle cx="98" cy="18" r="5" fill="#fff"/>
-  <!-- Stubby cooler under one arm -->
-  <rect x="100" y="150" width="22" height="16" rx="3" fill="#2a9d8f"/>
-</svg>
-<div class="sea" aria-hidden="true"></div>
-<div class="sand" aria-hidden="true"></div>
 
 <main>
   <div id="intro" class="card">
@@ -225,6 +255,15 @@
 <script>
   // Encrypted payload, filled in by generate.py. The key lives in the URL #fragment.
   const PAYLOAD = null /*PAYLOAD*/;
+
+  // On portrait phones, keep the left side (palms and Santa) in view.
+  (function fitScene() {
+    const bg = document.getElementById('scene-bg');
+    const apply = () => bg.setAttribute('preserveAspectRatio',
+      innerWidth < innerHeight ? 'xMinYMid slice' : 'xMidYMid slice');
+    apply();
+    addEventListener('resize', apply);
+  })();
 
   const b64uToBytes = s => Uint8Array.from(
     atob(s.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(s.length / 4) * 4, '=')),
