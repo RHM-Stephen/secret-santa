@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Secret Santa</title>
+<style>
+  :root {
+    --gold: #ffd76a;
+    --text: #fff8ec;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: #03040c;
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    overflow: hidden;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  /* ---------- Space intro ---------- */
+  #space {
+    position: fixed; inset: 0; z-index: 1; overflow: hidden;
+    background: radial-gradient(ellipse at 50% 120%, #0c1640, #03040c 70%);
+    transition: transform 1.6s cubic-bezier(.6, 0, .9, .6), opacity 1.4s ease-in .3s;
+  }
+  #space.zoom { transform: scale(7); opacity: 0; transform-origin: calc(100% - 30vmin) 100%; }
+  .stars {
+    position: absolute; inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 10% 20%, #fff, transparent),
+      radial-gradient(1px 1px at 30% 70%, #fff, transparent),
+      radial-gradient(2px 2px at 60% 40%, #fff, transparent),
+      radial-gradient(1px 1px at 80% 15%, #fff, transparent),
+      radial-gradient(1px 1px at 45% 85%, #fff, transparent),
+      radial-gradient(2px 2px at 90% 60%, #ffeab0, transparent),
+      radial-gradient(1px 1px at 5% 90%, #fff, transparent),
+      radial-gradient(1px 1px at 70% 90%, #fff, transparent),
+      radial-gradient(1px 1px at 25% 45%, #fff, transparent),
+      radial-gradient(2px 2px at 52% 8%, #cfe8ff, transparent);
+    background-size: 240px 240px;
+    animation: twinkle 3.5s ease-in-out infinite alternate;
+  }
+  @keyframes twinkle { from { opacity: .55; } to { opacity: 1; } }
+
+  .saturn {
+    position: absolute; top: 10vh; left: 8vw; width: 12vmin; height: 12vmin; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #ffe7b0, #c9a46a 60%, #7a5a33);
+  }
+  .saturn::after {
+    content: ""; position: absolute; left: -45%; right: -45%; top: 40%; height: 22%;
+    border: 2px solid rgba(255, 235, 190, .7); border-radius: 50%; transform: rotate(-14deg);
+  }
+  .mars {
+    position: absolute; top: 16vh; right: 12vw; width: 8vmin; height: 8vmin; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #f6a07a, #b5472b 60%, #6b2414);
+  }
+  .moon {
+    position: absolute; top: 58vh; left: 38vw; width: 4vmin; height: 4vmin; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #ddd, #888 70%, #444);
+  }
+  #earth {
+    position: absolute; width: 150vmin; height: 150vmin; border-radius: 50%;
+    right: -45vmin; bottom: -75vmin;
+    background: radial-gradient(circle at 35% 30%, #9ee7ff 0%, #3aa0d8 30%, #1d6fb0 55%, #0f3f73 80%);
+    box-shadow: 0 0 60px 10px rgba(120, 200, 255, .35);
+  }
+  #earth::before {
+    content: ""; position: absolute; inset: 0; border-radius: 50%;
+    background:
+      radial-gradient(ellipse 18% 8% at 30% 40%, rgba(255,255,255,.7), transparent 70%),
+      radial-gradient(ellipse 14% 7% at 60% 60%, rgba(255,255,255,.6), transparent 70%),
+      radial-gradient(ellipse 10% 5% at 45% 78%, rgba(255,255,255,.5), transparent 70%);
+  }
+  #space-sleigh {
+    position: absolute; width: 24vmin; height: 6.4vmin; left: -30vmin; top: 8vh;
+    animation: fly 3.6s cubic-bezier(.45, 0, .55, 1) forwards;
+    overflow: visible;
+  }
+  #space-sleigh use { animation: bob .5s ease-in-out infinite alternate; }
+  @keyframes fly {
+    from { left: -30vmin; top: 8vh; transform: scale(.35); }
+    to   { left: 58vw; top: 48vh; transform: scale(1); }
+  }
+  @keyframes bob { to { transform: translateY(-3px); } }
+
+  /* ---------- Beach stage ---------- */
+  /* Cover-fit the 500x362 photo, like background-size: cover */
+  #stage {
+    position: fixed; left: 50%; top: 50%; z-index: 0;
+    width: max(100vw, calc(100vh * 500 / 362));
+    height: max(100vh, calc(100vw * 362 / 500));
+    --shiftX: -50%; --s: 1.7;
+    transform: translate(var(--shiftX), -50%) scale(var(--s));
+    opacity: 0;
+    transition: transform 1.8s ease-out, opacity 1.2s ease-out .4s;
+    overflow: hidden;
+  }
+  #stage.arrive { --s: 1; opacity: 1; }
+  @media (orientation: portrait) {
+    /* Keep the palms and Santa in view on phones */
+    #stage { --shiftX: -22%; }
+  }
+  #stage img, #stage .water { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #stage img { object-fit: cover; }
+  .wv { animation: drift 5s ease-in-out infinite alternate; }
+  @keyframes drift { from { transform: translateX(-6px); } to { transform: translateX(6px); } }
+  .foam { stroke-dasharray: 24 14; animation: foam 2.5s linear infinite; }
+  @keyframes foam { to { stroke-dashoffset: -76; } }
+
+  .land-sleigh {
+    position: absolute; left: 4%; bottom: 4%; width: 34%;
+    transform: translateY(-120vh); opacity: 0;
+  }
+  .land-sleigh svg { width: 100%; height: auto; display: block; }
+  #stage.landed .land-sleigh { animation: land 2s cubic-bezier(.2, .7, .3, 1) forwards; }
+  #stage.landed .land-sleigh svg { animation: bob .5s ease-in-out infinite alternate; }
+  @keyframes land {
+    from { transform: translate(30vw, -120vh) scale(.6); opacity: 0; }
+    60%  { opacity: 1; }
+    to   { transform: translate(0, 0) scale(1); opacity: 1; }
+  }
+  #stage.ready .land-sleigh { cursor: pointer; }
+  #stage.depart .land-sleigh { animation: depart 1.2s ease-in forwards; }
+  @keyframes depart { to { transform: translateX(120vw); opacity: 1; } }
+  .dust {
+    position: absolute; left: 6%; bottom: 2%; width: 40%; height: 3%; border-radius: 50%; opacity: 0;
+    background: radial-gradient(ellipse, rgba(255, 250, 235, .9), transparent 70%);
+  }
+  #stage.landed .dust { animation: puff 1.2s ease-out .6s forwards; }
+  @keyframes puff { 0% { opacity: 0; transform: scale(.4); } 40% { opacity: .9; } 100% { opacity: 0; transform: scale(1.6); } }
+
+  /* ---------- Cards ---------- */
+  main {
+    position: relative; z-index: 3; min-height: 100vh; min-height: 100dvh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 16px; padding-bottom: 14vh; text-align: center; pointer-events: none;
+  }
+  main > * { pointer-events: auto; }
+  h1 { font-size: clamp(1.6rem, 6vw, 2.4rem); margin: 0 0 8px; color: var(--gold); text-shadow: 0 2px 10px rgba(0, 60, 80, .5); }
+  p { margin: 8px 0; line-height: 1.5; }
+  .card {
+    background: rgba(8, 50, 70, .55); border: 1px solid rgba(255, 215, 106, .45);
+    border-radius: 18px; padding: 24px 20px; max-width: 420px; width: 100%;
+    backdrop-filter: blur(4px);
+  }
+  #intro { display: none; }
+  #intro.show { display: block; animation: fadeIn 1s ease-out; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  #reveal { display: none; }
+  .to-name {
+    font-size: clamp(2.2rem, 10vw, 3.6rem); font-weight: 800; color: var(--gold);
+    margin: 10px 0 14px; word-break: break-word;
+    text-shadow: 0 0 18px rgba(255, 215, 106, .45);
+    animation: pop .6s ease-out;
+  }
+  @keyframes pop { 0% { transform: scale(.4); opacity: 0; } 70% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
+  .small { font-size: .9rem; opacity: .85; }
+  .error { color: #ffd3c4; }
+</style>
+</head>
+<body>
+
+<!-- Reusable sleigh artwork: reindeer, sand sleigh and elf -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="sleigh-art" viewBox="0 0 560 150">
+    <g transform="translate(20 20)">
+      <ellipse cx="60" cy="78" rx="42" ry="20" fill="#9a6b3f"/>
+      <path d="M92 70 Q104 42 116 46 L118 60 Q108 70 100 80 Z" fill="#9a6b3f"/>
+      <circle cx="114" cy="54" r="12" fill="#a8764a"/>
+      <circle cx="126" cy="50" r="4" fill="#e4572e"/>
+      <path d="M108 44 q-6 -22 6 -28 M112 44 q2 -16 16 -20" stroke="#5c3b1e" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M40 94 l-6 22 M56 96 l-4 22 M72 96 l4 22 M84 94 l8 20" stroke="#5c3b1e" stroke-width="4" stroke-linecap="round"/>
+      <path d="M22 78 q-12 -6 -18 2" stroke="#5c3b1e" stroke-width="3" fill="none"/>
+    </g>
+    <g transform="translate(120 18) scale(.9)">
+      <ellipse cx="60" cy="78" rx="42" ry="20" fill="#b07d4d"/>
+      <path d="M92 70 Q104 42 116 46 L118 60 Q108 70 100 80 Z" fill="#b07d4d"/>
+      <circle cx="114" cy="54" r="12" fill="#bd8a58"/>
+      <circle cx="126" cy="50" r="4" fill="#e4572e"/>
+      <path d="M108 44 q-6 -22 6 -28 M112 44 q2 -16 16 -20" stroke="#5c3b1e" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M40 94 l-6 22 M56 96 l-4 22 M72 96 l4 22 M84 94 l8 20" stroke="#5c3b1e" stroke-width="4" stroke-linecap="round"/>
+    </g>
+    <path d="M180 92 L225 100" stroke="#5c3b1e" stroke-width="2"/>
+    <path d="M230 80 L330 80 Q345 80 340 100 L232 100 Z" fill="#e6b766"/>
+    <path d="M226 104 Q280 122 344 104" stroke="#8a5a2b" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M240 84 L320 84" stroke="#f2d28b" stroke-width="4"/>
+    <circle cx="248" cy="94" r="1.6" fill="#c9923a"/>
+    <circle cx="268" cy="92" r="1.6" fill="#c9923a"/>
+    <circle cx="292" cy="96" r="1.6" fill="#c9923a"/>
+    <circle cx="314" cy="93" r="1.6" fill="#c9923a"/>
+    <circle cx="280" cy="88" r="1.2" fill="#c9923a"/>
+    <circle cx="282" cy="62" r="11" fill="#f5c9a0"/>
+    <path d="M262 54 Q282 48 302 54 Q282 60 262 54 Z" fill="#f4a261"/>
+    <path d="M272 52 Q282 30 292 52 Z" fill="#2a9d8f"/>
+    <rect x="274" y="72" width="16" height="12" rx="3" fill="#2a9d8f"/>
+    <circle cx="309" cy="68" r="9" fill="#e76f51"/>
+    <path d="M300 68 H318 M309 59 V77" stroke="#fff3b0" stroke-width="3"/>
+  </symbol>
+</svg>
+
+<!-- Stage 1: space -->
+<div id="space" aria-hidden="true">
+  <div class="stars"></div>
+  <div class="saturn"></div>
+  <div class="mars"></div>
+  <div class="moon"></div>
+  <div id="earth"></div>
+  <svg id="space-sleigh" viewBox="0 0 560 150" aria-hidden="true"><use href="#sleigh-art"/></svg>
+</div>
+
+<!-- Stage 2: Bali beach photo with animated surf -->
+<div id="stage" aria-hidden="true">
+  <img src="beach.jpg" alt="">
+  <svg class="water" viewBox="0 0 500 362" preserveAspectRatio="none">
+    <defs>
+      <clipPath id="seaClip">
+        <path d="M245 0 H500 V362 H450 C430 340 400 300 370 270 C340 240 320 200 300 160 C285 125 270 60 245 0 Z"/>
+      </clipPath>
+    </defs>
+    <g clip-path="url(#seaClip)" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity=".55">
+      <path class="wv" d="M230 30 q12 -6 24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0"/>
+      <path class="wv" style="animation-delay:-1.4s" d="M250 85 q12 -6 24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0"/>
+      <path class="wv" style="animation-delay:-2.6s" d="M300 140 q12 -6 24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0"/>
+      <path class="wv" style="animation-delay:-.7s" d="M340 200 q12 -6 24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0"/>
+      <path class="wv" style="animation-delay:-3.3s" d="M390 255 q12 -6 24 0 t24 0 t24 0 t24 0 t24 0 t24 0"/>
+      <path class="wv" style="animation-delay:-1.9s" d="M420 320 q12 -6 24 0 t24 0 t24 0 t24 0 t24 0"/>
+    </g>
+    <path class="foam" d="M245 0 C270 60 285 125 300 160 C320 200 340 240 370 270 C400 300 430 340 450 362"
+          fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+  </svg>
+  <div class="dust"></div>
+  <div id="land" class="land-sleigh">
+    <svg viewBox="0 0 560 150" aria-hidden="true"><use href="#sleigh-art"/></svg>
+  </div>
+</div>
+
+<main>
+  <div id="intro" class="card">
+    <h1>Ho ho ho!</h1>
+    <p id="hello">Santa has landed on Bali.</p>
+    <p class="small">Tap the sleigh to find out who you're buying for.</p>
+    <p id="err" class="error" hidden>This link doesn't look right. Ask Stephen for a fresh one.</p>
+  </div>
+
+  <div id="reveal" class="card">
+    <p class="small">You're the Secret Santa for</p>
+    <div id="to" class="to-name"></div>
+    <p>Keep it secret, keep it fun, and pick something you'd love to get. 🎁</p>
+    <p class="small">Ho ho ho, see you under the tree!</p>
+  </div>
+</main>
+
+<script>
+  // Encrypted payload, filled in by generate.py. The key lives in the URL #fragment.
+  const PAYLOAD = {"iv": "RR2po3droTOqEoEQ", "ct": "ntF4gnrD9aWDClB1bwbn55Y5JkBY-HND-5S_RETHZaakTtYHNDXkoSGEiJjzp2DAIKqjgywc"};
+
+  const b64uToBytes = s => Uint8Array.from(
+    atob(s.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(s.length / 4) * 4, '=')),
+    c => c.charCodeAt(0)
+  );
+
+  async function decrypt(keyStr) {
+    const key = await crypto.subtle.importKey('raw', b64uToBytes(keyStr), 'AES-GCM', false, ['decrypt']);
+    const pt = await crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv: b64uToBytes(PAYLOAD.iv) }, key, b64uToBytes(PAYLOAD.ct)
+    );
+    return JSON.parse(new TextDecoder().decode(pt));
+  }
+
+  const keyStr = location.hash.slice(1);
+  // Hide the key from the address bar once read.
+  if (keyStr) history.replaceState(null, '', location.pathname + location.search);
+
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const land = document.getElementById('land');
+  const stage = document.getElementById('stage');
+  let data = null;
+  let failed = false;
+
+  // Decrypt in the background while the space scene plays.
+  const decrypted = (async () => {
+    try {
+      if (!keyStr || !PAYLOAD) throw new Error('missing');
+      data = await decrypt(keyStr);
+      document.getElementById('hello').textContent = `Hi ${data.from}! Santa has landed on Bali.`;
+    } catch (e) {
+      failed = true;
+    }
+  })();
+
+  // Timeline:
+  // 0.0s  space flight (CSS)   3.8s  zoom into Earth
+  // 3.8s  beach fades in       5.4s  sleigh lands on the sand
+  // 7.4s  card appears
+  (async () => {
+    await sleep(3800);
+    document.getElementById('space').classList.add('zoom');
+    stage.classList.add('arrive');
+    await sleep(1600);
+    document.getElementById('space').style.display = 'none';
+    stage.classList.add('landed');
+    await sleep(2000);
+    await decrypted;
+    if (failed) {
+      document.getElementById('err').hidden = false;
+      document.getElementById('intro').classList.add('show');
+      return;
+    }
+    stage.classList.add('ready');
+    document.getElementById('intro').classList.add('show');
+  })();
+
+  land.addEventListener('click', async () => {
+    if (!data || !stage.classList.contains('ready')) return;
+    stage.classList.remove('ready');
+    stage.classList.add('depart');
+    await sleep(1200);
+    document.getElementById('intro').style.display = 'none';
+    document.getElementById('to').textContent = data.to;
+    document.getElementById('reveal').style.display = 'block';
+  });
+</script>
+</body>
+</html>
