@@ -49,24 +49,18 @@
     border-radius: 18px; padding: 24px 20px; max-width: 420px; width: 100%;
     backdrop-filter: blur(4px);
   }
-  button {
-    margin-top: 16px; font: inherit; font-weight: 700; font-size: 1.05rem;
-    color: #2b1400; background: var(--gold); border: 0; border-radius: 999px;
-    padding: 14px 28px; cursor: pointer; box-shadow: 0 6px 20px rgba(255, 215, 106, .35);
-  }
-  button:active { transform: scale(.97); }
-  button:disabled { opacity: .5; cursor: default; }
 
   /* Sleigh scene */
-  #scene { display: none; width: 100%; max-width: 560px; height: 180px; position: relative; overflow: hidden; }
+  #scene { display: block; width: 100%; max-width: 560px; height: 180px; position: relative; overflow: hidden; margin: 0 auto; }
   #sleigh {
     position: absolute; left: 0; right: 0; bottom: 20px; margin: auto;
-    width: 100%; height: 150px;
-    transform: translateX(-120%);
+    width: 100%; height: 150px; cursor: pointer;
   }
-  #sleigh.run { animation: ride 3s cubic-bezier(.2,.7,.3,1) forwards; }
-  #sleigh.bob svg { animation: bob .5s ease-in-out infinite alternate; }
-  @keyframes ride { to { transform: translateX(0); } }
+  #sleigh.disabled { cursor: default; }
+  #sleigh svg { animation: bob .5s ease-in-out infinite alternate; }
+  #sleigh.depart { animation: depart 1.4s ease-in forwards; }
+  #sleigh.depart svg { animation: none; }
+  @keyframes depart { to { transform: translateX(120vw); } }
   @keyframes bob { to { transform: translateY(-4px); } }
   .ground {
     position: absolute; left: 0; right: 0; bottom: 0; height: 22px;
@@ -95,8 +89,8 @@
     <p id="hello">Santa has a secret for you.</p>
     <p class="small">Tap the sleigh to find out who you're buying for.</p>
     <div id="scene">
-      <div id="sleigh" aria-hidden="true">
-        <svg viewBox="0 0 560 150" width="100%" height="100%">
+      <div id="sleigh" role="button" tabindex="0" aria-label="Tap the sleigh to reveal your Secret Santa">
+        <svg viewBox="0 0 560 150" width="100%" height="100%" aria-hidden="true">
           <!-- Reindeer 1 -->
           <g transform="translate(20 20)">
             <ellipse cx="60" cy="78" rx="42" ry="20" fill="#9a6b3f"/>
@@ -135,7 +129,6 @@
       </div>
       <div class="ground"></div>
     </div>
-    <button id="go">Hop in the sleigh</button>
     <p id="err" class="error" hidden>This link doesn't look right. Ask Stephen for a fresh one.</p>
   </div>
 
@@ -149,7 +142,7 @@
 
 <script>
   // Encrypted payload, filled in by generate.py. The key lives in the URL #fragment.
-  const PAYLOAD = {"iv": "8GgFiB-W07HuozjJ", "ct": "urnItW-FSx_VrlJe2oRPQcPdxeMDxTFVigfLtt9iXK8XKHJaxRGkbDS9-6zYQVenj7S5qNj1"};
+  const PAYLOAD = {"iv": "n3hXAouBpFYljIal", "ct": "TOEvRYgwqhQtbCL9kWVtleKMOeufVRxjkCKmVb8xLN91kWrkJmgC-O42QoIMdgh1uae9XDdR"};
 
   // Snow
   (function snow() {
@@ -184,7 +177,7 @@
   // Hide the key from the address bar once read.
   if (keyStr) history.replaceState(null, '', location.pathname + location.search);
 
-  const go = document.getElementById('go');
+  const sleigh = document.getElementById('sleigh');
   let data = null;
 
   (async () => {
@@ -192,26 +185,24 @@
       if (!keyStr || !PAYLOAD) throw new Error('missing');
       data = await decrypt(keyStr);
       document.getElementById('hello').textContent = `Hi ${data.from}! Santa has a secret for you.`;
-      document.getElementById('scene').style.display = 'block';
     } catch (e) {
       document.getElementById('err').hidden = false;
-      go.disabled = true;
+      sleigh.classList.add('disabled');
     }
   })();
 
-  go.addEventListener('click', () => {
-    if (!data) return;
-    go.disabled = true;
-    go.textContent = 'Ho ho ho!';
-    const sleigh = document.getElementById('sleigh');
-    sleigh.classList.add('run', 'bob');
+  // Tapping the sleigh sends it off to the right, then shows the name.
+  function reveal() {
+    if (!data || sleigh.classList.contains('depart')) return;
+    sleigh.classList.add('depart');
     setTimeout(() => {
-      sleigh.classList.remove('bob');
       document.getElementById('intro').style.display = 'none';
       document.getElementById('to').textContent = data.to;
       document.getElementById('reveal').style.display = 'block';
-    }, 3100);
-  });
+    }, 1400);
+  }
+  sleigh.addEventListener('click', reveal);
+  sleigh.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') reveal(); });
 </script>
 </body>
 </html>
