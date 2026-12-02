@@ -142,8 +142,8 @@
 </main>
 
 <script>
-  // Encrypted payload, filled in by generate.py. The key lives in the URL #fragment.
-  const PAYLOAD = null /*PAYLOAD*/;
+  // Encrypted payloads, filled in by generate.py. Each link's #fragment is "index.key".
+  const PAYLOADS = null /*PAYLOADS*/;
 
   // Snow
   (function snow() {
@@ -166,25 +166,29 @@
     c => c.charCodeAt(0)
   );
 
-  async function decrypt(keyStr) {
+  async function decrypt(keyStr, payload) {
     const key = await crypto.subtle.importKey('raw', b64uToBytes(keyStr), 'AES-GCM', false, ['decrypt']);
     const pt = await crypto.subtle.decrypt(
-      { name: 'AES-GCM', iv: b64uToBytes(PAYLOAD.iv) }, key, b64uToBytes(PAYLOAD.ct)
+      { name: 'AES-GCM', iv: b64uToBytes(payload.iv) }, key, b64uToBytes(payload.ct)
     );
     return JSON.parse(new TextDecoder().decode(pt));
   }
 
-  const keyStr = location.hash.slice(1);
+  // Fragment looks like "3.<key>": the index picks the payload, the rest is the key.
+  const token = location.hash.slice(1);
+  const dot = token.indexOf('.');
+  const idx = dot > 0 ? parseInt(token.slice(0, dot), 10) : NaN;
+  const keyStr = dot > 0 ? token.slice(dot + 1) : '';
   // Hide the key from the address bar once read.
-  if (keyStr) history.replaceState(null, '', location.pathname + location.search);
+  if (token) history.replaceState(null, '', location.pathname + location.search);
 
   const sleigh = document.getElementById('sleigh');
   let data = null;
 
   (async () => {
     try {
-      if (!keyStr || !PAYLOAD) throw new Error('missing');
-      data = await decrypt(keyStr);
+      if (!keyStr || !PAYLOADS || !PAYLOADS[idx]) throw new Error('missing');
+      data = await decrypt(keyStr, PAYLOADS[idx]);
       document.getElementById('hello').textContent = `Hi ${data.from}! Santa has a secret for you.`;
     } catch (e) {
       document.getElementById('err').hidden = false;

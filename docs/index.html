@@ -142,8 +142,8 @@
 </main>
 
 <script>
-  // Encrypted payload, filled in by generate.py. The key lives in the URL #fragment.
-  const PAYLOAD = {"iv": "iMOa8GQOue4MFH9f", "ct": "7SVXthrZmiDu7qDR3Uo8b96KQGIT9J85kpLOVk0fGDXKZO3c7soaP6L5Hc0nuST-s4E3esK4"};
+  // Encrypted payloads, filled in by generate.py. Each link's #fragment is "index.key".
+  const PAYLOADS = [{"iv": "IFgjZtoxsgYy8D4D", "ct": "6OPQXVu9FWaQT3Vqe8_7MQw-_AkPeFk_Jps49GE2EYAlZJbU4zewDepsuWROrg4g3VI"}, {"iv": "zNL3IkFpJedwtOUB", "ct": "xT2s0Qz1jf6kLUPQ8Ba8ELHhGgfU7XAgiSxeJAueEi-F3Q6rUXtKSpmBmdFWaCQ"}, {"iv": "B0iG8jJ03AUW4xq2", "ct": "GdOMOoA3G9Gk5f9n_QhNSu_cOGPvJqlw6fyul4rRINFWFXuACSCXPq-sfTOxpW2WYQ"}, {"iv": "ar-3hmedYdvwswwU", "ct": "RmKe3SUMDGNrJwSRtm0nRc2lmst2PY4QdVzY_5zelTe7Fo4_dPMaxP4SuwoAQFRYrvktyko"}, {"iv": "HbFbq9IHspnMeLdq", "ct": "PB0KuvUuKWXpdxqH9mhWTpOD_ixb282KhijknGumLKoM_kjwiVNd676_bEjkk9ay0Q"}, {"iv": "uBrgBc82gfRF5bbv", "ct": "4hRyCyRdXUum43DxJnZAMDzkMSMAO1eftVXiL79RvmcPcTSx3vAbVhmK2eQaL99P"}, {"iv": "_FKj8qp2YTJ8cO-y", "ct": "KrbE6Ef4xrA1_N48OVVqhaPcTvZP0VpkmJGXvFw1gzADrUEKtFCQ5gy26uEcLlZfRRV6"}, {"iv": "r9F_UdeFIeYs5_o3", "ct": "baw1PNjC8yg2kpEi60z7qNEWUESpafdL6W-1eiIMzg8v5RWR7eOCyLMX-4cPNMHP"}, {"iv": "mKbQx5QaOTT26YZd", "ct": "YJ00wr1942W3lcZXmgrbh2sUgP7RD4f-q3PQJrxiu-JZOijYBDNPCGHsTDcRMYCw2nPo"}, {"iv": "Cmogz3fQLtOjFhGE", "ct": "IxkizOdDVYBslkexS9Gs51bKHxYyD1Jm5ARc0SCIAld9TiB8Zp8bVMZnf8_V4cHA-3iEHA"}, {"iv": "b-jvAfsPYw5n7gmH", "ct": "QiZHmn0csbZS7Nd1_bOyyNTqb5-SvN4R6DLbY2pjmmvdJizDOrYU0I6_lX7OOT55viA"}, {"iv": "sMr0n529IqN_19gO", "ct": "ef9bIgrWThsiVM6uVx-p7bM7KE46SzwRryK9L_egVeQG2cY7Fy4xutuEaZEt"}, {"iv": "sY_8ivxsk1Q14HUG", "ct": "F5CbAlSak_5dbN6RYuD8ZUu451U_VoxZJCkICXyQHs-cl0TLpwWyfjxwu-JXBmgfcg"}, {"iv": "M2Aep1KBJ-F3kS36", "ct": "CclWg4ky8zFJ6wKfaRTqIDwUuLAplFcW9PmLYfqfPSka_8vffcfXocJfHc8HovrBLjGlQg8"}, {"iv": "Qk2-fLlsHXDiKAXh", "ct": "wXJmIBPqrBqR4ajUTKiSYwaVg0fHSoYo8gXZJe6TKXKbTjbFNQBWeL52ORJd4xfX"}, {"iv": "uG5DI9gRoni9sI7f", "ct": "tp1K4poX03DIYNBpKyGDFJJkdoSsfOVufdyoIvgztgdZlK1MA5T-7DawGW3TWvYyOA"}, {"iv": "BBv81PUv85Epr0M5", "ct": "07sSNuTBiUX0u4_JmJFktb3CkL603OzQeAVskx2KmMnPTKCY35ayBtZwKDHEtV4"}, {"iv": "xE7ceOB4i8TOZ_76", "ct": "pCwHVo7FxZzMikUB_yBn9cmsPGSOrR53eIepnA3fwevlIciIZujjXVpzZkWYsAZK"}, {"iv": "3ISLNJgnNmfz8ZHW", "ct": "JUd2597dTchZ2uVwU4dhID2VJQ6Mp7IEPs1ssd8ZSauUdRxXl8QPP-XZLLwoM8TTGA"}, {"iv": "lTKT2ehsheZAFaBf", "ct": "XXqwjq3d6XAXonJ31uz7szi4mgjaugS3R_oq1UQTHJipAhZwjq1_kA4H3pz23rxOIVwdWg"}];
 
   // Snow
   (function snow() {
@@ -166,25 +166,29 @@
     c => c.charCodeAt(0)
   );
 
-  async function decrypt(keyStr) {
+  async function decrypt(keyStr, payload) {
     const key = await crypto.subtle.importKey('raw', b64uToBytes(keyStr), 'AES-GCM', false, ['decrypt']);
     const pt = await crypto.subtle.decrypt(
-      { name: 'AES-GCM', iv: b64uToBytes(PAYLOAD.iv) }, key, b64uToBytes(PAYLOAD.ct)
+      { name: 'AES-GCM', iv: b64uToBytes(payload.iv) }, key, b64uToBytes(payload.ct)
     );
     return JSON.parse(new TextDecoder().decode(pt));
   }
 
-  const keyStr = location.hash.slice(1);
+  // Fragment looks like "3.<key>": the index picks the payload, the rest is the key.
+  const token = location.hash.slice(1);
+  const dot = token.indexOf('.');
+  const idx = dot > 0 ? parseInt(token.slice(0, dot), 10) : NaN;
+  const keyStr = dot > 0 ? token.slice(dot + 1) : '';
   // Hide the key from the address bar once read.
-  if (keyStr) history.replaceState(null, '', location.pathname + location.search);
+  if (token) history.replaceState(null, '', location.pathname + location.search);
 
   const sleigh = document.getElementById('sleigh');
   let data = null;
 
   (async () => {
     try {
-      if (!keyStr || !PAYLOAD) throw new Error('missing');
-      data = await decrypt(keyStr);
+      if (!keyStr || !PAYLOADS || !PAYLOADS[idx]) throw new Error('missing');
+      data = await decrypt(keyStr, PAYLOADS[idx]);
       document.getElementById('hello').textContent = `Hi ${data.from}! Santa has a secret for you.`;
     } catch (e) {
       document.getElementById('err').hidden = false;

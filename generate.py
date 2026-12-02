@@ -2,17 +2,20 @@
 """Secret Santa link generator.
 
 Reads names.json, draws a valid Secret Santa (no one gets themselves or their
-partner, everyone gives and receives once), encrypts each result into its own
-static page, and writes the links to links.txt.
+partner, everyone gives and receives once), and writes ONE encrypted page
+(docs/index.html) plus a links.txt file with each person's link.
 
-Only links are printed. Receiver names never leave memory in plain text: they
-exist only inside the encrypted pages. The decryption key lives in each link's
-#fragment, which browsers never send to the web host.
+Each receiver's name is encrypted (AES-GCM). The link carries the index and
+the decryption key in the #fragment, which browsers never send to the host:
+
+    https://<site>/#<index>.<key>
+
+Only the links are written out. Receiver names never appear in plain text
+anywhere except in memory.
 
 Usage:
-    python3 generate.py                      # uses names.json
+    SANTA_BASE_URL=https://user.github.io/secret-santa python3 generate.py
     python3 generate.py names.example.json   # test run with placeholder names
-    SANTA_BASE_URL=https://user.github.io/secret-santa/ python3 generate.py
 """
 
 import base64
@@ -28,7 +31,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TEMPLATE = os.path.join(HERE, "template.html")
 OUT_DIR = os.path.join(HERE, "docs")
 LINKS_FILE = os.path.join(HERE, "links.txt")
-BASE_URL = os.environ.get("SANTA_BASE_URL", "").rstrip("/") + "/" if os.environ.get("SANTA_BASE_URL") else ""
+_base = os.environ.get("SANTA_BASE_URL", "").rstrip("/")
+BASE_URL = _base + "/" if _base else ""
 
 
 def b64u(raw: bytes) -> str:
@@ -68,7 +72,8 @@ def draw(names, partners):
 
 
 def encrypt(payload: dict):
-    key = secrets.token_bytes(32)
+    # 128-bit key keeps the link short and is still far beyond guessing.
+    key = secrets.token_bytes(16)
     iv = secrets.token_bytes(12)
     plaintext = json.dumps(payload, ensure_ascii=False).encode("utf-8")
     ct = AESGCM(key).encrypt(iv, plaintext, None)
@@ -78,37 +83,40 @@ def encrypt(payload: dict):
 def main():
     names_path = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "names.json")
     if not os.path.exists(names_path):
-        sys.exit(f"Error: {names_path} not found. Copy names.example.json to names.json and fill it in.")
+        sys.exit(f"Error: {names_path} not found.")
 
     names, partners = load_people(names_path)
     if len(names) < 3:
         sys.exit("Error: need at least 3 people.")
     pairs = draw(names, partners)
+    index_of = {n: i for i, n in enumerate(names)}
 
     with open(TEMPLATE, encoding="utf-8") as f:
         template = f.read()
 
-    # Clear pages from any previous run so old links stop working.
+    # Clear old pages so previous links stop working.
     for old in glob.glob(os.path.join(OUT_DIR, "*.html")):
         os.remove(old)
     os.makedirs(OUT_DIR, exist_ok=True)
     open(os.path.join(OUT_DIR, ".nojekyll"), "w").close()
 
+    payloads = [None] * len(names)
     lines = []
     for giver, receiver in pairs.items():
-        slug = secrets.token_hex(10)
+        i = index_of[giver]
         key, payload = encrypt({"from": giver, "to": receiver})
-        html = template.replace("null /*PAYLOAD*/", json.dumps(payload))
-        with open(os.path.join(OUT_DIR, f"{slug}.html"), "w", encoding="utf-8") as f:
-            f.write(html)
-        lines.append(f"{giver}: {BASE_URL}{slug}.html#{b64u(key)}")
+        payloads[i] = payload
+        lines.append(f"{giver}: {BASE_URL}#{i}.{b64u(key)}")
+
+    html = template.replace("null /*PAYLOADS*/", json.dumps(payloads))
+    with open(os.path.join(OUT_DIR, "index.html"), "w", encoding="utf-8") as f:
+        f.write(html)
 
     with open(LINKS_FILE, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
 
-    print(f"Generated {len(lines)} links in {LINKS_FILE}\n")
-    for line in lines:
-        print(line)
+    # Names are not printed on purpose.
+    print(f"Generated {len(lines)} links in {LINKS_FILE}")
 
 
 if __name__ == "__main__":
