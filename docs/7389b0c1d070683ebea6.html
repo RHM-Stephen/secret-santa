@@ -42,11 +42,12 @@
 
   /* ---------- Beach stage (Bali photo) ---------- */
   #stage {
-    position: fixed; left: 50%; top: 50%; z-index: 0;
+    position: fixed; left: 50%; top: 100%; z-index: 0;
     width: max(100vw, calc(100vh * 500 / 362));
     height: max(100vh, calc(100vw * 362 / 500));
     --shiftX: -50%; --s: 1.8;
-    transform: translate(var(--shiftX), -50%) scale(var(--s));
+    transform-origin: 50% 100%;
+    transform: translate(var(--shiftX), -100%) scale(var(--s));
     opacity: 0;
     transition: transform 1.8s ease-out, opacity 1.2s ease-out .3s;
     overflow: hidden;
@@ -164,18 +165,18 @@
   <svg class="water" viewBox="0 0 500 362" preserveAspectRatio="none">
     <defs>
       <clipPath id="seaClip">
-        <path d="M245 0 H500 V362 H450 C430 340 400 300 370 270 C340 240 320 200 300 160 C285 125 270 60 245 0 Z"/>
+        <path d="M96 131 L500 131 L500 362 L340 362 C352 335 372 300 395 275 C420 250 438 240 442 232 C360 195 300 178 250 166 C190 152 130 140 96 131 Z"/>
       </clipPath>
     </defs>
-    <g clip-path="url(#seaClip)" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity=".55">
-      <path class="wv" d="M230 30 q12 -6 24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0"/>
-      <path class="wv" style="animation-delay:-1.4s" d="M250 85 q12 -6 24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0"/>
-      <path class="wv" style="animation-delay:-2.6s" d="M300 140 q12 -6 24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0"/>
-      <path class="wv" style="animation-delay:-.7s" d="M340 200 q12 -6 24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0"/>
-      <path class="wv" style="animation-delay:-3.3s" d="M390 255 q12 -6 24 0 t24 0 t24 0 t24 0 t24 0 t24 0"/>
-      <path class="wv" style="animation-delay:-1.9s" d="M420 320 q12 -6 24 0 t24 0 t24 0 t24 0 t24 0"/>
+    <g clip-path="url(#seaClip)" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity=".5">
+      <path class="wv" d="M100 150 q12 -6 24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0"/>
+      <path class="wv" style="animation-delay:-1.4s" d="M180 190 q12 -6 24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0"/>
+      <path class="wv" style="animation-delay:-2.6s" d="M240 230 q12 -6 24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0"/>
+      <path class="wv" style="animation-delay:-.7s" d="M300 270 q12 -6 24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0"/>
+      <path class="wv" style="animation-delay:-3.3s" d="M360 310 q12 -6 24 0 t24 0 t24 0 t24 0 t24 0 t24 0"/>
+      <path class="wv" style="animation-delay:-1.9s" d="M400 345 q12 -6 24 0 t24 0 t24 0 t24 0 t24 0"/>
     </g>
-    <path class="foam" d="M245 0 C270 60 285 125 300 160 C320 200 340 240 370 270 C400 300 430 340 450 362"
+    <path class="foam" d="M96 131 C130 140 190 152 250 166 C300 178 360 195 442 232 C420 250 400 262 395 275 C372 300 352 335 340 362"
           fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".6"/>
   </svg>
   <div class="dust"></div>
@@ -203,7 +204,7 @@
 <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
 <script>
   // Encrypted payload, filled in by generate.py. The key lives in the URL #fragment.
-  const PAYLOAD = {"iv": "DsEz61whhhRx_BgW", "ct": "YHM6-A9LbrHDEt8cJIlucuNP5knK82TYwyae6xACra1CBsbOzLLp4QAkx_QzAhbgZenDVshs"};
+  const PAYLOAD = {"iv": "7thkZdqTNZN2LqFK", "ct": "7fE_1P9e3w9AWlolVsjf7Gf4nZ0_yRXvSxjAmw060hrtT3yE6xzCJkvQZSsx3JiMRp9BwNjn"};
 
   const b64uToBytes = s => Uint8Array.from(
     atob(s.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(s.length / 4) * 4, '=')),
@@ -283,7 +284,10 @@
     // Soft atmosphere glow
     const glow = new THREE.Mesh(
       new THREE.SphereGeometry(1.06, 64, 64),
-      new THREE.MeshBasicMaterial({ color: 0x6cc8ff, transparent: true, opacity: 0.18, side: THREE.BackSide })
+      new THREE.MeshBasicMaterial({
+        color: 0x4fb8ff, transparent: true, opacity: 0.35, side: THREE.BackSide,
+        blending: THREE.AdditiveBlending, depthWrite: false
+      })
     );
     scene.add(glow);
 
