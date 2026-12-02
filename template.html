@@ -34,7 +34,26 @@
     padding: 0;
   }
 
+  /* Blurred copy of the same artwork behind the card, so wide screens never show black */
+  .backdrop {
+    position: fixed;
+    inset: -40px;
+    background: url(assets/card.png) center / cover no-repeat;
+    filter: blur(28px) saturate(0.9);
+    z-index: 0;
+    pointer-events: none;
+  }
+  .backdrop::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--bg);
+    opacity: 0.25;
+  }
+
   main {
+    position: relative;
+    z-index: 1;
     min-height: 100vh;
     min-height: 100dvh;
     display: flex;
@@ -132,6 +151,7 @@
 </style>
 </head>
 <body>
+<div class="backdrop" aria-hidden="true"></div>
 <main>
   <div class="card">
     <img src="assets/card.png" alt="Gift card: you'll be giving your gift to ... shh, let's keep it a secret for now!">
