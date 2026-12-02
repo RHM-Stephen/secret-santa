@@ -6,10 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Secret Santa</title>
 <style>
-  :root {
-    --gold: #ffd76a;
-    --text: #fff8ec;
-  }
+  :root { --gold: #ffd76a; --text: #fff8ec; }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; }
   body {
@@ -17,93 +14,45 @@
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     overflow: hidden;
-    min-height: 100vh;
-    min-height: 100dvh;
+    min-height: 100vh; min-height: 100dvh;
   }
 
-  /* ---------- Space intro ---------- */
+  /* ---------- Space + rotating globe ---------- */
   #space {
-    position: fixed; inset: 0; z-index: 1; overflow: hidden;
-    background: radial-gradient(ellipse at 50% 120%, #0c1640, #03040c 70%);
-    transition: transform 1.6s cubic-bezier(.6, 0, .9, .6), opacity 1.4s ease-in .3s;
+    position: fixed; inset: 0; z-index: 1; overflow: hidden; background: #03040c;
+    transition: transform 1.8s cubic-bezier(.6, 0, .9, .6), opacity 1.2s ease-in .6s;
   }
-  #space.zoom { transform: scale(7); opacity: 0; transform-origin: calc(100% - 30vmin) 100%; }
-  .stars {
-    position: absolute; inset: 0;
-    background-image:
-      radial-gradient(1px 1px at 10% 20%, #fff, transparent),
-      radial-gradient(1px 1px at 30% 70%, #fff, transparent),
-      radial-gradient(2px 2px at 60% 40%, #fff, transparent),
-      radial-gradient(1px 1px at 80% 15%, #fff, transparent),
-      radial-gradient(1px 1px at 45% 85%, #fff, transparent),
-      radial-gradient(2px 2px at 90% 60%, #ffeab0, transparent),
-      radial-gradient(1px 1px at 5% 90%, #fff, transparent),
-      radial-gradient(1px 1px at 70% 90%, #fff, transparent),
-      radial-gradient(1px 1px at 25% 45%, #fff, transparent),
-      radial-gradient(2px 2px at 52% 8%, #cfe8ff, transparent);
-    background-size: 240px 240px;
-    animation: twinkle 3.5s ease-in-out infinite alternate;
+  #space.zoom { transform: scale(6); opacity: 0; }
+  #globe { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #bali-dot {
+    position: absolute; left: 0; top: 0; width: 14px; height: 14px; margin: -7px 0 0 -7px;
+    border-radius: 50%; background: #ffd76a; box-shadow: 0 0 0 0 rgba(255, 215, 106, .8);
+    opacity: 0; pointer-events: none;
   }
-  @keyframes twinkle { from { opacity: .55; } to { opacity: 1; } }
+  #bali-dot.show { opacity: 1; animation: ping 1.4s ease-out infinite; }
+  @keyframes ping {
+    0% { box-shadow: 0 0 0 0 rgba(255, 215, 106, .8); }
+    100% { box-shadow: 0 0 0 22px rgba(255, 215, 106, 0); }
+  }
+  #flight {
+    position: absolute; left: 0; top: 0; width: 20vmin; height: 5.4vmin;
+    transform-origin: 50% 50%; will-change: transform; pointer-events: none;
+  }
+  #flight svg, .land-sleigh svg { width: 100%; height: 100%; display: block; overflow: visible; }
 
-  .saturn {
-    position: absolute; top: 10vh; left: 8vw; width: 12vmin; height: 12vmin; border-radius: 50%;
-    background: radial-gradient(circle at 35% 35%, #ffe7b0, #c9a46a 60%, #7a5a33);
-  }
-  .saturn::after {
-    content: ""; position: absolute; left: -45%; right: -45%; top: 40%; height: 22%;
-    border: 2px solid rgba(255, 235, 190, .7); border-radius: 50%; transform: rotate(-14deg);
-  }
-  .mars {
-    position: absolute; top: 16vh; right: 12vw; width: 8vmin; height: 8vmin; border-radius: 50%;
-    background: radial-gradient(circle at 35% 35%, #f6a07a, #b5472b 60%, #6b2414);
-  }
-  .moon {
-    position: absolute; top: 58vh; left: 38vw; width: 4vmin; height: 4vmin; border-radius: 50%;
-    background: radial-gradient(circle at 35% 35%, #ddd, #888 70%, #444);
-  }
-  #earth {
-    position: absolute; width: 150vmin; height: 150vmin; border-radius: 50%;
-    right: -45vmin; bottom: -75vmin;
-    background: radial-gradient(circle at 35% 30%, #9ee7ff 0%, #3aa0d8 30%, #1d6fb0 55%, #0f3f73 80%);
-    box-shadow: 0 0 60px 10px rgba(120, 200, 255, .35);
-  }
-  #earth::before {
-    content: ""; position: absolute; inset: 0; border-radius: 50%;
-    background:
-      radial-gradient(ellipse 18% 8% at 30% 40%, rgba(255,255,255,.7), transparent 70%),
-      radial-gradient(ellipse 14% 7% at 60% 60%, rgba(255,255,255,.6), transparent 70%),
-      radial-gradient(ellipse 10% 5% at 45% 78%, rgba(255,255,255,.5), transparent 70%);
-  }
-  #space-sleigh {
-    position: absolute; width: 24vmin; height: 6.4vmin; left: -30vmin; top: 8vh;
-    animation: fly 3.6s cubic-bezier(.45, 0, .55, 1) forwards;
-    overflow: visible;
-  }
-  #space-sleigh use { animation: bob .5s ease-in-out infinite alternate; }
-  @keyframes fly {
-    from { left: -30vmin; top: 8vh; transform: scale(.35); }
-    to   { left: 58vw; top: 48vh; transform: scale(1); }
-  }
-  @keyframes bob { to { transform: translateY(-3px); } }
-
-  /* ---------- Beach stage ---------- */
-  /* Cover-fit the 500x362 photo, like background-size: cover */
+  /* ---------- Beach stage (Bali photo) ---------- */
   #stage {
     position: fixed; left: 50%; top: 50%; z-index: 0;
     width: max(100vw, calc(100vh * 500 / 362));
     height: max(100vh, calc(100vw * 362 / 500));
-    --shiftX: -50%; --s: 1.7;
+    --shiftX: -50%; --s: 1.8;
     transform: translate(var(--shiftX), -50%) scale(var(--s));
     opacity: 0;
-    transition: transform 1.8s ease-out, opacity 1.2s ease-out .4s;
+    transition: transform 1.8s ease-out, opacity 1.2s ease-out .3s;
     overflow: hidden;
   }
   #stage.arrive { --s: 1; opacity: 1; }
-  @media (orientation: portrait) {
-    /* Keep the palms and Santa in view on phones */
-    #stage { --shiftX: -22%; }
-  }
+  @media (orientation: portrait) { #stage { --shiftX: -22%; } }
   #stage img, #stage .water { position: absolute; inset: 0; width: 100%; height: 100%; }
   #stage img { object-fit: cover; }
   .wv { animation: drift 5s ease-in-out infinite alternate; }
@@ -115,7 +64,6 @@
     position: absolute; left: 4%; bottom: 4%; width: 34%;
     transform: translateY(-120vh); opacity: 0;
   }
-  .land-sleigh svg { width: 100%; height: auto; display: block; }
   #stage.landed .land-sleigh { animation: land 2s cubic-bezier(.2, .7, .3, 1) forwards; }
   #stage.landed .land-sleigh svg { animation: bob .5s ease-in-out infinite alternate; }
   @keyframes land {
@@ -123,6 +71,7 @@
     60%  { opacity: 1; }
     to   { transform: translate(0, 0) scale(1); opacity: 1; }
   }
+  @keyframes bob { to { transform: translateY(-4px); } }
   #stage.ready .land-sleigh { cursor: pointer; }
   #stage.depart .land-sleigh { animation: depart 1.2s ease-in forwards; }
   @keyframes depart { to { transform: translateX(120vw); opacity: 1; } }
@@ -202,17 +151,14 @@
   </symbol>
 </svg>
 
-<!-- Stage 1: space -->
+<!-- Stage 1: space, rotating Earth, sleigh flying in -->
 <div id="space" aria-hidden="true">
-  <div class="stars"></div>
-  <div class="saturn"></div>
-  <div class="mars"></div>
-  <div class="moon"></div>
-  <div id="earth"></div>
-  <svg id="space-sleigh" viewBox="0 0 560 150" aria-hidden="true"><use href="#sleigh-art"/></svg>
+  <canvas id="globe"></canvas>
+  <div id="bali-dot"></div>
+  <div id="flight"><svg viewBox="0 0 560 150"><use href="#sleigh-art"/></svg></div>
 </div>
 
-<!-- Stage 2: Bali beach photo with animated surf -->
+<!-- Stage 2: Bali beach photo, sleigh lands on the sand -->
 <div id="stage" aria-hidden="true">
   <img src="beach.jpg" alt="">
   <svg class="water" viewBox="0 0 500 362" preserveAspectRatio="none">
@@ -254,9 +200,10 @@
   </div>
 </main>
 
+<script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
 <script>
   // Encrypted payload, filled in by generate.py. The key lives in the URL #fragment.
-  const PAYLOAD = {"iv": "WW11S57nhVf1D4Fd", "ct": "GetPnoMdQxnIa7YUZ2ci86--zM2A_D5FZEBqW2y0JibZRsHYwN23iIJzxR2W1ry2SEoRKC28"};
+  const PAYLOAD = {"iv": "DsEz61whhhRx_BgW", "ct": "YHM6-A9LbrHDEt8cJIlucuNP5knK82TYwyae6xACra1CBsbOzLLp4QAkx_QzAhbgZenDVshs"};
 
   const b64uToBytes = s => Uint8Array.from(
     atob(s.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(s.length / 4) * 4, '=')),
@@ -272,57 +219,191 @@
   }
 
   const keyStr = location.hash.slice(1);
-  // Hide the key from the address bar once read.
   if (keyStr) history.replaceState(null, '', location.pathname + location.search);
 
   const sleep = ms => new Promise(r => setTimeout(r, ms));
-  const land = document.getElementById('land');
-  const stage = document.getElementById('stage');
+  const clamp01 = x => Math.min(1, Math.max(0, x));
+  const easeInOutCubic = t => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
+
   let data = null;
   let failed = false;
-
-  // Decrypt in the background while the space scene plays.
   const decrypted = (async () => {
     try {
       if (!keyStr || !PAYLOAD) throw new Error('missing');
       data = await decrypt(keyStr);
       document.getElementById('hello').textContent = `Hi ${data.from}! Santa has landed on Bali.`;
-    } catch (e) {
-      failed = true;
-    }
+    } catch (e) { failed = true; }
   })();
 
-  // Timeline:
-  // 0.0s  space flight (CSS)   3.8s  zoom into Earth
-  // 3.8s  beach fades in       5.4s  sleigh lands on the sand
-  // 7.4s  card appears
+  // Latitude/longitude to a point on a unit sphere (matches three.js SphereGeometry UVs).
+  function latLonVec(lat, lon, r) {
+    const phi = (90 - lat) * Math.PI / 180;
+    const theta = (lon + 180) * Math.PI / 180;
+    return new THREE.Vector3(
+      -r * Math.sin(phi) * Math.cos(theta),
+       r * Math.cos(phi),
+       r * Math.sin(phi) * Math.sin(theta)
+    );
+  }
+  const BALI = latLonVec(-8.34, 115.09, 1);            // Bali, Indonesia
+  const FINAL_ROT_Y = -Math.atan2(BALI.x, BALI.z);     // spin that brings Bali to the front
+
+  const flight = document.getElementById('flight');
+  const baliDot = document.getElementById('bali-dot');
+  const space = document.getElementById('space');
+  const stage = document.getElementById('stage');
+  const landEl = document.getElementById('land');
+
+  // Load the Earth texture; fall back to a plain blue globe if it fails.
+  function loadTexture(url) {
+    return new Promise((resolve, reject) => {
+      new THREE.TextureLoader().load(url, resolve, undefined, reject);
+    });
+  }
+
   (async () => {
-    await sleep(3800);
-    document.getElementById('space').classList.add('zoom');
-    stage.classList.add('arrive');
-    await sleep(1600);
-    document.getElementById('space').style.display = 'none';
+    const canvas = document.getElementById('globe');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 300);
+
+    let tex = null;
+    try {
+      tex = await loadTexture('https://unpkg.com/three-globe@2.31.0/example/img/earth-blue-marble.jpg');
+    } catch (e) { tex = null; }
+
+    const globe = new THREE.Mesh(
+      new THREE.SphereGeometry(1, 96, 96),
+      new THREE.MeshPhongMaterial({ map: tex, color: tex ? 0xffffff : 0x2a6fb0, shininess: 10 })
+    );
+    scene.add(globe);
+
+    // Soft atmosphere glow
+    const glow = new THREE.Mesh(
+      new THREE.SphereGeometry(1.06, 64, 64),
+      new THREE.MeshBasicMaterial({ color: 0x6cc8ff, transparent: true, opacity: 0.18, side: THREE.BackSide })
+    );
+    scene.add(glow);
+
+    // Starfield
+    const N = 2500;
+    const pos = new Float32Array(N * 3);
+    for (let i = 0; i < N; i++) {
+      const r = 60 + Math.random() * 90;
+      const u = Math.random() * 2 - 1, a = Math.random() * Math.PI * 2, s = Math.sqrt(1 - u * u);
+      pos[i * 3] = r * s * Math.cos(a); pos[i * 3 + 1] = r * u; pos[i * 3 + 2] = r * s * Math.sin(a);
+    }
+    const starGeo = new THREE.BufferGeometry();
+    starGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.35 })));
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+    const sun = new THREE.DirectionalLight(0xffffff, 1.1);
+    sun.position.set(5, 2, 5);
+    scene.add(sun);
+
+    function resize() {
+      const w = innerWidth, h = innerHeight, aspect = w / h;
+      renderer.setSize(w, h, false);
+      camera.aspect = aspect;
+      // Keep the whole globe on screen in both landscape and portrait.
+      const visibleH = 2 / (0.7 * Math.min(1, aspect));
+      camera.position.set(0, 0, visibleH / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2)));
+      camera.updateProjectionMatrix();
+    }
+    resize();
+    addEventListener('resize', resize);
+
+    const v = new THREE.Vector3();
+    function baliScreen() {
+      v.copy(BALI).applyMatrix4(globe.matrixWorld).project(camera);
+      return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight };
+    }
+
+    const W = () => innerWidth, H = () => innerHeight;
+    const SPIN_START = 0.2, SPIN_DUR = 5.0;     // globe spins and settles on Bali
+    const FLY_START = 0.9, FLY_DUR = 4.8;        // sleigh flies in from outer space
+    const ZOOM_AT = 6.3, BEACH_AT = 6.6, END_AT = 8.4;
+    const T0 = performance.now();
+    let zoomed = false, beached = false, finished = false, baliPoint = null;
+
+    function frame(now) {
+      if (finished) return;
+      const t = (now - T0) / 1000;
+
+      // Globe: spins 1.5 turns and eases to Bali facing the camera
+      const spin = easeOutCubic(clamp01((t - SPIN_START) / SPIN_DUR));
+      globe.rotation.y = FINAL_ROT_Y + 3 * Math.PI * (1 - spin);
+      glow.rotation.y = globe.rotation.y;
+
+      baliPoint = baliScreen();
+      const B = baliPoint;
+
+      // Sleigh: curves in from the top left of outer space and lands on Bali
+      const p = easeInOutCubic(clamp01((t - FLY_START) / FLY_DUR));
+      const S = { x: -0.15 * W(), y: -0.2 * H() };
+      const C = { x: 0.02 * W(), y: B.y * 0.45 };
+      const x = (1 - p) * (1 - p) * S.x + 2 * (1 - p) * p * C.x + p * p * B.x;
+      const y = (1 - p) * (1 - p) * S.y + 2 * (1 - p) * p * C.y + p * p * B.y;
+      const sc = 0.25 + 0.75 * p;
+      const fw = flight.offsetWidth, fh = flight.offsetHeight;
+      flight.style.transform = `translate(${x - fw / 2}px, ${y - fh / 2}px) scale(${sc})`;
+      flight.style.opacity = t < FLY_START ? 0 : 1;
+
+      // Bali marker appears as the globe settles
+      baliDot.style.left = B.x + 'px';
+      baliDot.style.top = B.y + 'px';
+      baliDot.classList.toggle('show', spin > 0.95 && p < 1);
+
+      renderer.render(scene, camera);
+
+      if (!zoomed && t >= ZOOM_AT) {
+        zoomed = true;
+        flight.style.opacity = 0;
+        baliDot.classList.remove('show');
+        space.style.transformOrigin = `${B.x}px ${B.y}px`;
+        space.classList.add('zoom');
+      }
+      if (!beached && t >= BEACH_AT) {
+        beached = true;
+        stage.classList.add('arrive');
+      }
+      if (t >= END_AT) {
+        finished = true;
+        space.style.display = 'none';
+        renderer.dispose();
+        landingSequence();
+        return;
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  })();
+
+  async function landingSequence() {
     stage.classList.add('landed');
-    await sleep(2000);
+    await sleep(2200);
     await decrypted;
     if (failed) {
       document.getElementById('err').hidden = false;
-      document.getElementById('intro').classList.add('show');
-      return;
+    } else {
+      stage.classList.add('ready');
+      landEl.addEventListener('click', reveal, { once: true });
     }
-    stage.classList.add('ready');
     document.getElementById('intro').classList.add('show');
-  })();
+  }
 
-  land.addEventListener('click', async () => {
-    if (!data || !stage.classList.contains('ready')) return;
+  async function reveal() {
+    if (!data) return;
     stage.classList.remove('ready');
     stage.classList.add('depart');
     await sleep(1200);
     document.getElementById('intro').style.display = 'none';
     document.getElementById('to').textContent = data.to;
     document.getElementById('reveal').style.display = 'block';
-  });
+  }
 </script>
 </body>
 </html>
