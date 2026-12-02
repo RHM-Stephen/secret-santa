@@ -55,6 +55,12 @@
   .palm {
     position: fixed; left: 4%; bottom: 6vh; width: 110px; height: auto; opacity: .95;
   }
+  /* Aussie Santa on the beach */
+  .aussie-santa {
+    position: fixed; right: 3%; bottom: 7vh; width: 130px; height: auto;
+    transform-origin: bottom center; animation: sway 4s ease-in-out infinite alternate;
+  }
+  @keyframes sway { to { transform: rotate(-2deg); } }
 
   main {
     position: relative; z-index: 1; min-height: 100vh; min-height: 100dvh;
@@ -111,6 +117,44 @@
   <path d="M64 60 Q50 80 30 84 Q50 72 64 60 Q74 84 96 92 Q76 78 64 60" fill="#3a9160"/>
   <circle cx="60" cy="66" r="4" fill="#6b4421"/>
   <circle cx="70" cy="68" r="4" fill="#6b4421"/>
+</svg>
+<svg class="aussie-santa" viewBox="0 0 130 220" aria-hidden="true">
+  <!-- Surfboard leaning on the left -->
+  <path d="M10 210 Q4 120 22 40 Q30 30 36 40 Q34 120 40 210 Z" fill="#fff3b0" stroke="#e76f51" stroke-width="3"/>
+  <path d="M22 50 L22 200" stroke="#e76f51" stroke-width="3"/>
+  <!-- Legs -->
+  <rect x="62" y="150" width="14" height="50" rx="5" fill="#f5c9a0"/>
+  <rect x="84" y="150" width="14" height="50" rx="5" fill="#f5c9a0"/>
+  <!-- Boardshorts -->
+  <path d="M56 120 H106 L110 158 H54 Z" fill="#2a9d8f"/>
+  <path d="M80 140 L82 158 M70 140 L68 158" stroke="#1d6f66" stroke-width="2"/>
+  <!-- Thongs -->
+  <path d="M56 200 Q66 206 74 200 M90 200 Q98 206 108 200" stroke="#e76f51" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <ellipse cx="66" cy="202" rx="10" ry="4" fill="#e76f51"/>
+  <ellipse cx="96" cy="202" rx="10" ry="4" fill="#e76f51"/>
+  <!-- Torso (red singlet) -->
+  <path d="M60 60 Q82 52 104 60 L108 124 H56 Z" fill="#d62828"/>
+  <!-- Arms -->
+  <path d="M62 66 Q48 96 52 120" stroke="#d62828" stroke-width="14" fill="none" stroke-linecap="round"/>
+  <path d="M102 66 Q116 96 112 120" stroke="#d62828" stroke-width="14" fill="none" stroke-linecap="round"/>
+  <circle cx="52" cy="122" r="6" fill="#f5c9a0"/>
+  <circle cx="112" cy="122" r="6" fill="#f5c9a0"/>
+  <!-- Beard -->
+  <path d="M70 64 Q82 98 94 64 Q82 74 70 64 Z" fill="#fff"/>
+  <!-- Head -->
+  <circle cx="82" cy="50" r="14" fill="#f5c9a0"/>
+  <!-- Sunnies -->
+  <rect x="71" y="45" width="10" height="7" rx="2" fill="#1d1d1d"/>
+  <rect x="83" y="45" width="10" height="7" rx="2" fill="#1d1d1d"/>
+  <path d="M81 48 H83" stroke="#1d1d1d" stroke-width="2"/>
+  <!-- Smile -->
+  <path d="M76 58 Q82 62 88 58" stroke="#8a2b2b" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <!-- Santa hat -->
+  <path d="M68 42 Q76 10 98 18 Q92 30 96 42 Z" fill="#d62828"/>
+  <rect x="66" y="38" width="32" height="8" rx="4" fill="#fff"/>
+  <circle cx="98" cy="18" r="5" fill="#fff"/>
+  <!-- Stubby cooler under one arm -->
+  <rect x="100" y="150" width="22" height="16" rx="3" fill="#2a9d8f"/>
 </svg>
 <div class="sea" aria-hidden="true"></div>
 <div class="sand" aria-hidden="true"></div>
