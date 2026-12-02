@@ -1,0 +1,10 @@
+{
+  "people": [
+    {"name": "Person A", "partner": "Person B"},
+    {"name": "Person B", "partner": "Person A"},
+    {"name": "Person C", "partner": "Person D"},
+    {"name": "Person D", "partner": "Person C"},
+    {"name": "Person E"},
+    {"name": "Person F"}
+  ]
+}
