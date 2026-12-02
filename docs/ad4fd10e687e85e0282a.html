@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Secret Santa</title>
+<style>
+  :root {
+    --night-top: #0b1d3a;
+    --night-bottom: #1d3b6b;
+    --gold: #ffd76a;
+    --red: #e4572e;
+    --green: #2e8b57;
+    --snow: #ffffff;
+    --text: #fff8ec;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: linear-gradient(180deg, var(--night-top), var(--night-bottom));
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    overflow: hidden;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+  #snow { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+  .flake {
+    position: absolute; top: -10px; background: var(--snow); border-radius: 50%;
+    opacity: .85; animation: fall linear infinite;
+  }
+  @keyframes fall {
+    to { transform: translate3d(var(--drift), 110vh, 0); }
+  }
+  .moon {
+    position: fixed; top: 6%; right: 10%; width: 56px; height: 56px; border-radius: 50%;
+    background: #fff6d5; box-shadow: 0 0 40px 10px rgba(255, 246, 213, .25);
+  }
+  main {
+    position: relative; z-index: 1; min-height: 100vh; min-height: 100dvh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 16px; text-align: center;
+  }
+  h1 { font-size: clamp(1.6rem, 6vw, 2.4rem); margin: 0 0 8px; color: var(--gold); }
+  p { margin: 8px 0; line-height: 1.5; }
+  .card {
+    background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 215, 106, .35);
+    border-radius: 18px; padding: 24px 20px; max-width: 420px; width: 100%;
+    backdrop-filter: blur(4px);
+  }
+  button {
+    margin-top: 16px; font: inherit; font-weight: 700; font-size: 1.05rem;
+    color: #2b1400; background: var(--gold); border: 0; border-radius: 999px;
+    padding: 14px 28px; cursor: pointer; box-shadow: 0 6px 20px rgba(255, 215, 106, .35);
+  }
+  button:active { transform: scale(.97); }
+  button:disabled { opacity: .5; cursor: default; }
+
+  /* Sleigh scene */
+  #scene { display: none; width: 100%; max-width: 560px; height: 180px; position: relative; overflow: hidden; }
+  #sleigh {
+    position: absolute; left: 0; right: 0; bottom: 20px; margin: auto;
+    width: 100%; height: 150px;
+    transform: translateX(-120%);
+  }
+  #sleigh.run { animation: ride 3s cubic-bezier(.2,.7,.3,1) forwards; }
+  #sleigh.bob svg { animation: bob .5s ease-in-out infinite alternate; }
+  @keyframes ride { to { transform: translateX(0); } }
+  @keyframes bob { to { transform: translateY(-4px); } }
+  .ground {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 22px;
+    background: #fff; border-radius: 50% 50% 0 0 / 100% 100% 0 0; opacity: .9;
+  }
+
+  #reveal { display: none; }
+  .to-name {
+    font-size: clamp(2.2rem, 10vw, 3.6rem); font-weight: 800; color: var(--gold);
+    margin: 10px 0 14px; word-break: break-word;
+    text-shadow: 0 0 18px rgba(255, 215, 106, .45);
+    animation: pop .6s ease-out;
+  }
+  @keyframes pop { 0% { transform: scale(.4); opacity: 0; } 70% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
+  .small { font-size: .9rem; opacity: .8; }
+  .error { color: #ffb4a2; }
+</style>
+</head>
+<body>
+<div id="snow" aria-hidden="true"></div>
+<div class="moon" aria-hidden="true"></div>
+
+<main>
+  <div id="intro" class="card">
+    <h1>Ho ho ho!</h1>
+    <p id="hello">Santa has a secret for you.</p>
+    <p class="small">Tap the sleigh to find out who you're buying for.</p>
+    <div id="scene">
+      <div id="sleigh" aria-hidden="true">
+        <svg viewBox="0 0 560 150" width="100%" height="100%">
+          <!-- Reindeer 1 -->
+          <g transform="translate(20 20)">
+            <ellipse cx="60" cy="78" rx="42" ry="20" fill="#9a6b3f"/>
+            <path d="M92 70 Q104 42 116 46 L118 60 Q108 70 100 80 Z" fill="#9a6b3f"/>
+            <circle cx="114" cy="54" r="12" fill="#a8764a"/>
+            <circle cx="126" cy="50" r="4" fill="#e4572e"/>
+            <path d="M108 44 q-6 -22 6 -28 M112 44 q2 -16 16 -20" stroke="#5c3b1e" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <path d="M40 94 l-6 22 M56 96 l-4 22 M72 96 l4 22 M84 94 l8 20" stroke="#5c3b1e" stroke-width="4" stroke-linecap="round"/>
+            <path d="M22 78 q-12 -6 -18 2" stroke="#5c3b1e" stroke-width="3" fill="none"/>
+          </g>
+          <!-- Reindeer 2 -->
+          <g transform="translate(120 18) scale(.9)">
+            <ellipse cx="60" cy="78" rx="42" ry="20" fill="#b07d4d"/>
+            <path d="M92 70 Q104 42 116 46 L118 60 Q108 70 100 80 Z" fill="#b07d4d"/>
+            <circle cx="114" cy="54" r="12" fill="#bd8a58"/>
+            <circle cx="126" cy="50" r="4" fill="#e4572e"/>
+            <path d="M108 44 q-6 -22 6 -28 M112 44 q2 -16 16 -20" stroke="#5c3b1e" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <path d="M40 94 l-6 22 M56 96 l-4 22 M72 96 l4 22 M84 94 l8 20" stroke="#5c3b1e" stroke-width="4" stroke-linecap="round"/>
+          </g>
+          <!-- Reins -->
+          <path d="M180 92 L225 100" stroke="#5c3b1e" stroke-width="2"/>
+          <!-- Sleigh -->
+          <path d="M230 80 L330 80 Q345 80 340 100 L232 100 Z" fill="#e4572e"/>
+          <path d="M226 104 Q280 122 344 104" stroke="#ffd76a" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <path d="M240 84 L320 84" stroke="#ffd76a" stroke-width="4"/>
+          <!-- Elf -->
+          <circle cx="282" cy="62" r="11" fill="#f5c9a0"/>
+          <path d="M270 58 L282 18 L296 58 Z" fill="#2e8b57"/>
+          <circle cx="282" cy="16" r="5" fill="#fff"/>
+          <path d="M270 58 Q282 64 296 58" stroke="#fff" stroke-width="3" fill="none"/>
+          <rect x="274" y="72" width="16" height="12" rx="3" fill="#2e8b57"/>
+          <!-- Present -->
+          <rect x="300" y="60" width="18" height="18" fill="#ffd76a"/>
+          <path d="M309 60 V78 M300 69 H318" stroke="#e4572e" stroke-width="3"/>
+        </svg>
+      </div>
+      <div class="ground"></div>
+    </div>
+    <button id="go">Hop in the sleigh</button>
+    <p id="err" class="error" hidden>This link doesn't look right. Ask Stephen for a fresh one.</p>
+  </div>
+
+  <div id="reveal" class="card">
+    <p class="small">You're the Secret Santa for</p>
+    <div id="to" class="to-name"></div>
+    <p>Keep it secret, keep it fun, and pick something you'd love to get. 🎁</p>
+    <p class="small">Ho ho ho, see you under the tree!</p>
+  </div>
+</main>
+
+<script>
+  // Encrypted payload, filled in by generate.py. The key lives in the URL #fragment.
+  const PAYLOAD = {"iv": "bX_-8JienbHj_alt", "ct": "YEGtgpzJLozxnk0oRL4m1jz39CaqGDfP5w2sgvYXGXcAdcpUDQoA-c5KXgblC8wL4yuPMSxo"};
+
+  // Snow
+  (function snow() {
+    const host = document.getElementById('snow');
+    for (let i = 0; i < 60; i++) {
+      const f = document.createElement('div');
+      f.className = 'flake';
+      const size = 3 + Math.random() * 5;
+      f.style.width = f.style.height = size + 'px';
+      f.style.left = Math.random() * 100 + 'vw';
+      f.style.setProperty('--drift', (Math.random() * 60 - 30) + 'px');
+      f.style.animationDuration = (8 + Math.random() * 12) + 's';
+      f.style.animationDelay = (-Math.random() * 20) + 's';
+      host.appendChild(f);
+    }
+  })();
+
+  const b64uToBytes = s => Uint8Array.from(
+    atob(s.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(s.length / 4) * 4, '=')),
+    c => c.charCodeAt(0)
+  );
+
+  async function decrypt(keyStr) {
+    const key = await crypto.subtle.importKey('raw', b64uToBytes(keyStr), 'AES-GCM', false, ['decrypt']);
+    const pt = await crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv: b64uToBytes(PAYLOAD.iv) }, key, b64uToBytes(PAYLOAD.ct)
+    );
+    return JSON.parse(new TextDecoder().decode(pt));
+  }
+
+  const keyStr = location.hash.slice(1);
+  // Hide the key from the address bar once read.
+  if (keyStr) history.replaceState(null, '', location.pathname + location.search);
+
+  const go = document.getElementById('go');
+  let data = null;
+
+  (async () => {
+    try {
+      if (!keyStr || !PAYLOAD) throw new Error('missing');
+      data = await decrypt(keyStr);
+      document.getElementById('hello').textContent = `Hi ${data.from}! Santa has a secret for you.`;
+      document.getElementById('scene').style.display = 'block';
+    } catch (e) {
+      document.getElementById('err').hidden = false;
+      go.disabled = true;
+    }
+  })();
+
+  go.addEventListener('click', () => {
+    if (!data) return;
+    go.disabled = true;
+    go.textContent = 'Ho ho ho!';
+    const sleigh = document.getElementById('sleigh');
+    sleigh.classList.add('run', 'bob');
+    setTimeout(() => {
+      sleigh.classList.remove('bob');
+      document.getElementById('intro').style.display = 'none';
+      document.getElementById('to').textContent = data.to;
+      document.getElementById('reveal').style.display = 'block';
+    }, 3100);
+  });
+</script>
+</body>
+</html>
