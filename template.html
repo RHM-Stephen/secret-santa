@@ -53,17 +53,17 @@
   }
   /* Palm tree */
   .palm {
-    position: fixed; left: 4%; bottom: 6vh; width: 110px; height: auto; opacity: .95;
+    position: fixed; left: 4%; bottom: 6vh; width: 110px; height: auto; opacity: 1; z-index: 2;
   }
   /* Aussie Santa on the beach */
   .aussie-santa {
-    position: fixed; right: 3%; bottom: 7vh; width: 130px; height: auto;
+    position: fixed; right: 3%; bottom: 6vh; width: 130px; height: auto; z-index: 2;
     transform-origin: bottom center; animation: sway 4s ease-in-out infinite alternate;
   }
   @keyframes sway { to { transform: rotate(-2deg); } }
 
   main {
-    position: relative; z-index: 1; min-height: 100vh; min-height: 100dvh;
+    position: relative; z-index: 3; min-height: 100vh; min-height: 100dvh;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     padding: 16px; padding-bottom: 14vh; text-align: center;
   }
