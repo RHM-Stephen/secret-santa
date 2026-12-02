@@ -204,7 +204,7 @@
 <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
 <script>
   // Encrypted payload, filled in by generate.py. The key lives in the URL #fragment.
-  const PAYLOAD = {"iv": "qvjCFjVQl2zUlkeb", "ct": "h1y-BMkeQnaw8AkdIuWkOza418Lnn49pdA3P5cgaeg6ZD5x86uLK6OBMFGG0Plwm7zYC3gWM"};
+  const PAYLOAD = {"iv": "TOqQMsC4sMN0KFmw", "ct": "a69N9kk5whOLq59iebaY-xwPC8GPRau5BZqJWrHV1vLg3K4oD2Qc18HihIpTpQPTvD-i8SLA"};
 
   const b64uToBytes = s => Uint8Array.from(
     atob(s.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(s.length / 4) * 4, '=')),
@@ -329,7 +329,7 @@
     const W = () => innerWidth, H = () => innerHeight;
     const SPIN_START = 0.2, SPIN_DUR = 5.0;     // globe spins and settles on Bali
     const FLY_START = 0.9, FLY_DUR = 4.8;        // sleigh flies in from outer space
-    const ZOOM_AT = 6.3, BEACH_AT = 6.6, END_AT = 8.4;
+    const ZOOM_AT = 5.2, BEACH_AT = 5.4, END_AT = 7.2;   // zoom runs while Santa lands
     const T0 = performance.now();
     let zoomed = false, beached = false, finished = false, baliPoint = null;
 
@@ -338,8 +338,9 @@
       const t = (now - T0) / 1000;
 
       // Globe: spins 1.5 turns and eases to Bali facing the camera
+      // Only a slight turn: Bali starts just off-centre and eases to the front.
       const spin = easeOutCubic(clamp01((t - SPIN_START) / SPIN_DUR));
-      globe.rotation.y = FINAL_ROT_Y + 3 * Math.PI * (1 - spin);
+      globe.rotation.y = FINAL_ROT_Y + 0.4 * (1 - spin);
       glow.rotation.y = globe.rotation.y;
 
       baliPoint = baliScreen();
@@ -373,12 +374,12 @@
       if (!beached && t >= BEACH_AT) {
         beached = true;
         stage.classList.add('arrive');
+        landingSequence();   // Santa lands on the sand while the zoom finishes
       }
       if (t >= END_AT) {
         finished = true;
         space.style.display = 'none';
         renderer.dispose();
-        landingSequence();
         return;
       }
       requestAnimationFrame(frame);
